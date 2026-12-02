@@ -337,9 +337,42 @@
     cursor:pointer; line-height:1.4;
   }
   button.ghost:active{ transform:translateY(2px); }
+  button.ghost .icon-slot svg{ width:20px; height:20px; }
+
+  /* Panel de ajustes / sonido */
+  #settingsScreen{ justify-content:center; }
+  .sound-row{
+    display:flex; align-items:center; justify-content:space-between; gap:14px;
+    padding:8px 2px 2px;
+    font-size:16px; font-weight:800; color:#eaf7ff; text-align:left;
+  }
+  .sound-row .sr-label{ display:flex; align-items:center; gap:10px; }
+  .icon-slot{ display:inline-flex; align-items:center; justify-content:center; flex:none; }
+  .icon-slot svg{ width:24px; height:24px; display:block; }
+  .sound-state{
+    margin-left:auto;
+    font-family:"Baloo 2",sans-serif; font-size:15px; font-weight:800; color:#9fd4e8;
+    white-space:nowrap;
+  }
+  .switch{
+    flex:none; width:64px; height:34px; border-radius:999px;
+    background:var(--navy-deep); border:3px solid var(--sky-line);
+    box-shadow:inset 0 3px 0 rgba(0,0,0,.35), 0 3px 0 rgba(7,30,44,.55);
+    position:relative; cursor:pointer; padding:0;
+  }
+  .switch i{
+    position:absolute; top:50%; left:4px; transform:translateY(-50%);
+    width:22px; height:22px; border-radius:50%;
+    background:#5b7a8a;
+    transition:left .15s ease, background .15s ease;
+  }
+  .switch[aria-checked="true"]{ background:#14632a; border-color:#7ce95a; }
+  .switch[aria-checked="true"] i{ left:32px; background:var(--yellow); }
+  .switch:active{ transform:translateY(2px); }
   @media (prefers-reduced-motion: reduce){
     .play-btn{ animation:none; }
     #heroDuck{ animation:none; }
+    .switch i{ transition:none; }
   }
 </style>
 </head>
@@ -355,7 +388,7 @@
     <!-- Start screen -->
     <div class="overlay" id="startScreen">
       <div class="topbar">
-        <button class="gear-btn" id="gearBtn" type="button" aria-label="Activar o silenciar el sonido">
+        <button class="gear-btn" id="gearBtn" type="button" aria-label="Configuración">
           <svg viewBox="0 0 24 24" aria-hidden="true"><g fill="#ffffff"><rect x="10.6" y="1.6" width="2.8" height="4.4" rx="1"/><rect x="10.6" y="18" width="2.8" height="4.4" rx="1"/><rect x="1.6" y="10.6" width="4.4" height="2.8" rx="1"/><rect x="18" y="10.6" width="4.4" height="2.8" rx="1"/><rect x="10.6" y="1.6" width="2.8" height="4.4" rx="1" transform="rotate(45 12 12)"/><rect x="10.6" y="1.6" width="2.8" height="4.4" rx="1" transform="rotate(135 12 12)"/><rect x="10.6" y="1.6" width="2.8" height="4.4" rx="1" transform="rotate(225 12 12)"/><rect x="10.6" y="1.6" width="2.8" height="4.4" rx="1" transform="rotate(315 12 12)"/><circle cx="12" cy="12" r="6.4"/><circle cx="12" cy="12" r="2.7" fill="#0a3550"/></g></svg>
         </button>
         <div class="domain-pill">ELPATO<b>.WTF</b></div>
@@ -414,6 +447,20 @@
       </div>
     </div>
 
+    <!-- Settings screen -->
+    <div class="overlay hidden" id="settingsScreen">
+      <div class="panel">
+        <h2 style="color:var(--yellow)">Ajustes</h2>
+        <div class="sound-row">
+          <span class="sr-label"><span class="icon-slot" id="settingsSoundIcon"></span>Sonido</span>
+          <span class="sound-state" id="soundState">Activado</span>
+          <button class="switch" id="soundToggle" type="button" role="switch" aria-checked="true" aria-label="Activar o desactivar el sonido"><i></i></button>
+        </div>
+        <button class="play" id="settingsCloseBtn" type="button">Listo</button>
+        <p class="panel-foot">elpato.wtf · Tap, Fly &amp; Repeat</p>
+      </div>
+    </div>
+
     <!-- Game over screen -->
     <div class="overlay hidden" id="overScreen">
       <div class="panel">
@@ -440,6 +487,9 @@
         <div class="row"><span>Tu récord</span><b id="pauseBest">0</b></div>
         <button class="play" id="resumeBtn" type="button">Seguir</button>
         <button class="ghost" id="restartBtn" type="button">Reiniciar</button>
+        <button class="ghost" id="pauseSoundBtn" type="button" aria-label="Activar o desactivar el sonido">
+          <span class="icon-slot" id="pauseSoundIcon"></span><span id="pauseSoundLabel">Sonido: Sí</span>
+        </button>
         <p class="panel-foot">elpato.wtf · Tap, Fly &amp; Repeat</p>
       </div>
     </div>
@@ -468,6 +518,14 @@
   var restartBtn = document.getElementById('restartBtn');
   var shareBtn = document.getElementById('shareBtn');
   var shareLabel = document.getElementById('shareLabel');
+  var settingsScreen = document.getElementById('settingsScreen');
+  var soundToggle = document.getElementById('soundToggle');
+  var soundStateEl = document.getElementById('soundState');
+  var settingsSoundIcon = document.getElementById('settingsSoundIcon');
+  var settingsCloseBtn = document.getElementById('settingsCloseBtn');
+  var pauseSoundBtn = document.getElementById('pauseSoundBtn');
+  var pauseSoundIcon = document.getElementById('pauseSoundIcon');
+  var pauseSoundLabel = document.getElementById('pauseSoundLabel');
 
   var W = 0, H = 0, DPR = 1, groundH = 0;
 
@@ -551,6 +609,7 @@
     startScreen.classList.add('hidden');
     overScreen.classList.add('hidden');
     pauseScreen.classList.add('hidden');
+    settingsScreen.classList.add('hidden');
     flap();
   }
   function pauseGame(){
@@ -972,13 +1031,14 @@
   /* ---------- Input ---------- */
   function press(e){
     if(e) e.preventDefault();
+    if(!settingsScreen.classList.contains('hidden')) return;
     if(state === 'paused') return;
     audio();
     if(state === 'ready'){ startGame(); }
     else if(state === 'playing'){ flap(); }
   }
   function onUi(e){
-    var btns = [againBtn, shareBtn, resumeBtn, restartBtn, pauseBtn, gearBtn];
+    var btns = [againBtn, shareBtn, resumeBtn, restartBtn, pauseBtn, gearBtn, soundToggle, settingsCloseBtn, pauseSoundBtn];
     for(var i = 0; i < btns.length; i++){
       if(btns[i] && (e.target === btns[i] || btns[i].contains(e.target))) return true;
     }
@@ -1049,19 +1109,61 @@
       }).catch(function(){});
     }
   });
+  /* ---------- Ajustes de sonido ---------- */
+  function speakerIcon(){
+    if(muted){
+      return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="#5b7a8a"/><path d="M16.5 9.5l5 5m0-5l-5 5" stroke="#e63946" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg>';
+    }
+    return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="#ffc61a"/><path d="M16 9.2c1.1 1 1.1 4.6 0 5.6M18.6 6.8c2.2 2.5 2.2 7.9 0 10.4" stroke="#8fd8f2" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
+  }
+  function syncSoundUI(){
+    gearBtn.classList.toggle('off', muted);
+    gearBtn.setAttribute('aria-label', muted ? 'Configuración (sonido desactivado)' : 'Configuración');
+    soundToggle.setAttribute('aria-checked', String(!muted));
+    soundStateEl.textContent = muted ? 'Desactivado' : 'Activado';
+    settingsSoundIcon.innerHTML = speakerIcon();
+    pauseSoundIcon.innerHTML = speakerIcon();
+    pauseSoundLabel.textContent = muted ? 'Sonido: No' : 'Sonido: Sí';
+    pauseSoundBtn.setAttribute('aria-label', muted ? 'Activar el sonido' : 'Desactivar el sonido');
+  }
+  function toggleSound(){
+    muted = !muted;
+    syncSoundUI();
+    if(!muted){ audio(); sndPoint(); }
+  }
+  function openSettings(){
+    syncSoundUI();
+    settingsScreen.classList.remove('hidden');
+  }
+  function closeSettings(){
+    settingsScreen.classList.add('hidden');
+  }
   gearBtn.addEventListener('click', function(e){
     e.stopPropagation();
-    muted = !muted;
-    gearBtn.classList.toggle('off', muted);
-    gearBtn.setAttribute('aria-label', muted ? 'Activar el sonido' : 'Silenciar el sonido');
-    if(!muted) audio();
+    openSettings();
   });
   gearBtn.addEventListener('pointerdown', function(e){ e.stopPropagation(); });
+  soundToggle.addEventListener('click', function(e){
+    e.stopPropagation();
+    toggleSound();
+  });
+  soundToggle.addEventListener('pointerdown', function(e){ e.stopPropagation(); });
+  settingsCloseBtn.addEventListener('click', function(e){
+    e.stopPropagation();
+    closeSettings();
+  });
+  settingsCloseBtn.addEventListener('pointerdown', function(e){ e.stopPropagation(); });
+  pauseSoundBtn.addEventListener('click', function(e){
+    e.stopPropagation();
+    toggleSound();
+  });
+  pauseSoundBtn.addEventListener('pointerdown', function(e){ e.stopPropagation(); });
 
   resize();
   reset();
   setState('ready');
   updateHud();
+  syncSoundUI();
   requestAnimationFrame(function(){ resize(); reset(); });
   requestAnimationFrame(loop);
 })();
