@@ -280,9 +280,13 @@
   .play-btn:active{ transform:translateY(4px); box-shadow:0 3px 0 var(--ink); }
   @keyframes bob{ 0%,100%{ transform:translateY(0);} 50%{ transform:translateY(-5px);} }
 
-  /* Botón de ranking bajo el botón de jugar */
+  /* Botón de ranking bajo el botón de jugar: la zona flexible lo centra
+     verticalmente en el espacio entre JUGAR y el panel de instrucciones */
+  .rank-zone{
+    flex:1 1 auto; width:100%;
+    display:flex; align-items:center; justify-content:center;
+  }
   .rank-btn{
-    margin-top:14px;
     display:inline-flex; align-items:center; justify-content:center;
     background:var(--navy);
     border:3px solid var(--sky-line);
@@ -609,9 +613,11 @@
         JUGAR
       </div>
 
-      <button class="rank-btn" id="rankBtn" type="button" aria-label="Ver el ranking">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.6l1.5 3 3.3.5-2.4 2.3.6 3.3L12 9.1l-3 1.6.6-3.3L7.2 5.1l3.3-.5z" fill="#ffc61a"/><rect x="9.2" y="12.4" width="5.6" height="8.6" fill="#ffc61a"/><rect x="2.6" y="15" width="5.6" height="6" fill="#8fd8f2"/><rect x="15.8" y="13.8" width="5.6" height="7.2" fill="#ffffff"/></svg>
-      </button>
+      <div class="rank-zone">
+        <button class="rank-btn" id="rankBtn" type="button" aria-label="Ver el ranking">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.6l1.5 3 3.3.5-2.4 2.3.6 3.3L12 9.1l-3 1.6.6-3.3L7.2 5.1l3.3-.5z" fill="#ffc61a"/><rect x="9.2" y="12.4" width="5.6" height="8.6" fill="#ffc61a"/><rect x="2.6" y="15" width="5.6" height="6" fill="#8fd8f2"/><rect x="15.8" y="13.8" width="5.6" height="7.2" fill="#ffffff"/></svg>
+        </button>
+      </div>
 
       <div class="howto">
         <div class="howto-col">
