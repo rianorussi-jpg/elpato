@@ -1,0 +1,1 @@
+{"dependencies":{"@vercel/blob":"^1.0.0"},"description":"El Pato WTF — el juego de elpato.wtf. La función api/ranking.js usa Vercel Blob para el ranking global.","name":"elpato-wtf","private":true,"version":"1.0.0"}

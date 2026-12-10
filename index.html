@@ -170,14 +170,21 @@
     background:var(--navy);
     border:3px solid var(--sky-line);
     border-radius:999px;
-    padding:8px 16px;
+    padding:8px 14px;
     font-family:"Baloo 2","Nunito",sans-serif;
-    font-weight:800; font-size:16px; letter-spacing:.12em;
+    font-weight:800; font-size:16px; letter-spacing:.08em;
     color:#fff;
     box-shadow:0 3px 0 rgba(7,30,44,.45);
     white-space:nowrap;
+    display:flex; align-items:center; gap:7px;
+    max-width:48vw;
+    cursor:pointer;
   }
-  .domain-pill b{ color:var(--yellow); font-weight:800; }
+  .domain-pill:active{ transform:translateY(2px); box-shadow:0 1px 0 rgba(7,30,44,.45); }
+  #nickName{
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  }
+  .nick-edit-icon{ width:14px; height:14px; flex:none; opacity:.85; }
   .record-pill{
     flex:none;
     display:flex; align-items:center; gap:8px;
@@ -250,13 +257,13 @@
   }
   .meaning-pill b{ color:var(--yellow); font-weight:800; }
   .slogan-line{
-    margin:9px 0 0;
+    margin:5px 0 0;
     font-family:"Baloo 2","Nunito",sans-serif;
-    font-size:clamp(19px,5.4vw,24px); font-weight:800; color:#fff;
+    font-size:clamp(15px,4.3vw,18px); font-weight:800; color:#fff;
     text-shadow:2px 2px 0 rgba(7,30,44,.55);
   }
   .play-btn{
-    margin-top:16px;
+    margin-top:8px;
     display:inline-flex; align-items:center; gap:14px;
     background:linear-gradient(180deg,#ffd23f 0%, var(--yellow) 55%, #ffb300 100%);
     border:4px solid var(--ink);
@@ -272,6 +279,91 @@
   .play-btn svg{ width:22px; height:22px; flex:none; }
   .play-btn:active{ transform:translateY(4px); box-shadow:0 3px 0 var(--ink); }
   @keyframes bob{ 0%,100%{ transform:translateY(0);} 50%{ transform:translateY(-5px);} }
+
+  /* Botón de ranking bajo el botón de jugar */
+  .rank-btn{
+    margin-top:14px;
+    display:inline-flex; align-items:center; gap:10px;
+    background:var(--navy);
+    border:3px solid var(--sky-line);
+    border-radius:12px;
+    box-shadow:0 4px 0 rgba(7,30,44,.5);
+    padding:10px 20px;
+    font-family:"Press Start 2P",monospace;
+    font-size:13px; color:#fff;
+    cursor:pointer; line-height:1.3;
+  }
+  .rank-btn svg{ width:22px; height:22px; flex:none; }
+  .rank-btn:active{ transform:translateY(2px); box-shadow:0 2px 0 rgba(7,30,44,.5); }
+
+  /* Panel de ranking */
+  #rankingScreen{ justify-content:center; }
+  .ranking-panel{ min-width:min(330px,88vw); }
+  .rank-row{
+    display:flex; align-items:center; gap:12px;
+    background:var(--navy-deep);
+    border:3px solid var(--sky-line);
+    border-radius:12px;
+    padding:10px 14px;
+  }
+  .rank-pos{
+    font-family:"Press Start 2P",monospace;
+    font-size:14px; color:#9fd4e8; flex:none;
+  }
+  .rank-name{
+    flex:1 1 auto; min-width:0; text-align:left;
+    font-size:16px; font-weight:800; color:#fff;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  }
+  .rank-you-tag{
+    flex:none;
+    background:var(--yellow); border:2px solid var(--ink); border-radius:999px;
+    padding:1px 8px; font-size:11px; font-weight:900; color:var(--ink);
+  }
+  .rank-score{
+    flex:none;
+    font-family:"Baloo 2",sans-serif;
+    font-size:22px; font-weight:800; line-height:1; color:var(--yellow);
+  }
+  .rank-note{
+    margin:14px 0 0;
+    font-size:13.5px; font-weight:600; line-height:1.55; color:#9fd4e8;
+  }
+  .rank-status{
+    margin:0 0 12px; min-height:1.3em;
+    font-size:13.5px; font-weight:600; line-height:1.5; color:#9fd4e8;
+  }
+  .rank-list{
+    display:flex; flex-direction:column; gap:8px;
+    max-height:42vh; overflow-y:auto;
+    margin-bottom:16px; padding-right:2px;
+  }
+  .rank-row.you{
+    border-color:var(--yellow);
+    background:#14425f;
+  }
+  .rank-row.you .rank-pos{ color:var(--yellow); }
+
+  /* Panel de apodo */
+  #nickScreen{ justify-content:center; }
+  .nick-hint{
+    margin:0 0 10px;
+    font-size:14px; font-weight:600; line-height:1.55; color:#9fd4e8;
+  }
+  .nick-input{
+    width:100%;
+    background:var(--navy-deep);
+    border:3px solid var(--sky-line);
+    border-radius:12px;
+    color:#fff;
+    font-family:"Baloo 2","Nunito",sans-serif;
+    font-weight:800; font-size:20px; letter-spacing:.02em;
+    padding:12px 14px;
+    text-align:center;
+    outline:none;
+    user-select:text; -webkit-user-select:text;
+  }
+  .nick-input:focus{ border-color:var(--yellow); }
 
   /* Panel de instrucciones */
   .howto{
@@ -492,7 +584,10 @@
         <button class="gear-btn" id="gearBtn" type="button" aria-label="Configuración">
           <svg viewBox="0 0 24 24" aria-hidden="true"><g fill="#ffffff"><rect x="10.6" y="1.6" width="2.8" height="4.4" rx="1"/><rect x="10.6" y="18" width="2.8" height="4.4" rx="1"/><rect x="1.6" y="10.6" width="4.4" height="2.8" rx="1"/><rect x="18" y="10.6" width="4.4" height="2.8" rx="1"/><rect x="10.6" y="1.6" width="2.8" height="4.4" rx="1" transform="rotate(45 12 12)"/><rect x="10.6" y="1.6" width="2.8" height="4.4" rx="1" transform="rotate(135 12 12)"/><rect x="10.6" y="1.6" width="2.8" height="4.4" rx="1" transform="rotate(225 12 12)"/><rect x="10.6" y="1.6" width="2.8" height="4.4" rx="1" transform="rotate(315 12 12)"/><circle cx="12" cy="12" r="6.4"/><circle cx="12" cy="12" r="2.7" fill="#0a3550"/></g></svg>
         </button>
-        <div class="domain-pill">ELPATO<b>.WTF</b></div>
+        <button class="domain-pill" id="nickBtn" type="button" aria-label="Tu apodo. Toca para cambiarlo">
+          <span id="nickName">Pato</span>
+          <svg class="nick-edit-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4.2L19.6 8.6a2.1 2.1 0 0 0-3-3L5.2 17z" fill="#8fd8f2"/><path d="M14.8 7.4l3 3" stroke="#0a3550" stroke-width="1.8" fill="none"/></svg>
+        </button>
         <div class="record-pill">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v6a5 5 0 0 1-10 0z" fill="#ffc61a"/><path d="M7 5H4.5A2.5 2.5 0 0 0 7 9.5M17 5h2.5A2.5 2.5 0 0 1 17 9.5" stroke="#ffc61a" stroke-width="2" fill="none"/><rect x="11" y="13.6" width="2" height="3.2" fill="#ffc61a"/><rect x="7.6" y="16.8" width="8.8" height="2.6" rx="1" fill="#e8a20c"/></svg>
           <span><span class="rp-label">Récord:</span><span class="rp-num" id="startBest">0</span></span>
@@ -515,6 +610,11 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="7,4 20,12 7,20" fill="#0a2432"/></svg>
         JUGAR
       </div>
+
+      <button class="rank-btn" id="rankBtn" type="button" aria-label="Ver el ranking">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.6l1.5 3 3.3.5-2.4 2.3.6 3.3L12 9.1l-3 1.6.6-3.3L7.2 5.1l3.3-.5z" fill="#ffc61a"/><rect x="9.2" y="12.4" width="5.6" height="8.6" fill="#ffc61a"/><rect x="2.6" y="15" width="5.6" height="6" fill="#8fd8f2"/><rect x="15.8" y="13.8" width="5.6" height="7.2" fill="#ffffff"/></svg>
+        Ranking
+      </button>
 
       <div class="howto">
         <div class="howto-col">
@@ -575,8 +675,8 @@
         <p>El Pato WTF es un juego gratuito que se juega directamente en tu navegador, en <strong>elpato.wtf</strong>. Esto es, sin letra chica, qué datos se guardan cuando juegas y cuáles no.</p>
         <h3>Sin cuentas ni datos personales</h3>
         <p>El juego no pide registro, no tiene cuentas de usuario y nunca te pedimos tu nombre, correo, teléfono ni ningún otro dato personal. No hay formularios ni compras dentro del juego: solo entras, juegas y ya.</p>
-        <h3>Tu récord vive en tu navegador</h3>
-        <p>Tu récord (tu mejor puntaje) se guarda con <strong>localStorage</strong>, una función de tu propio navegador, únicamente en tu dispositivo. Ese dato <strong>no se envía a ningún servidor</strong> y nosotros no podemos verlo. Si borras los datos de navegación de elpato.wtf, o si juegas desde otro navegador o dispositivo, el récord empieza de cero.</p>
+        <h3>Tu apodo y tu récord en el ranking global</h3>
+        <p>El juego tiene un <strong>ranking global</strong> con los mejores puntajes de todos los jugadores. Para que aparezcas en él, tu apodo y tu mejor puntaje <strong>sí se envían a nuestro servidor</strong> y se guardan ahí, junto a un identificador aleatorio de jugador que se crea en tu navegador. Es solo eso: tu apodo (el que tú eliges) y tu puntaje; no se pide ninguna cuenta ni ningún dato personal. En tu navegador también se guarda una copia local con <strong>localStorage</strong> (tu récord, tu apodo y ese identificador). Si borras los datos de navegación de elpato.wtf, o si juegas desde otro navegador o dispositivo, el récord local empieza de cero, se te asigna un apodo nuevo y apareces como un jugador nuevo en el ranking.</p>
         <h3>Publicidad y cookies (Google AdSense)</h3>
         <p>Para mantener el juego gratis, elpato.wtf muestra anuncios con <strong>Google AdSense</strong>. Google y otros proveedores externos utilizan cookies para mostrar anuncios basados en tus visitas anteriores a este y a otros sitios web.</p>
         <p>Puedes inhabilitar la publicidad personalizada en cualquier momento desde la <a href="https://www.google.com/settings/ads" target="_blank" rel="noopener">configuración de anuncios de Google</a>. También puedes bloquear o borrar las cookies desde los ajustes de tu navegador; si lo haces, el juego sigue funcionando igual.</p>
@@ -585,7 +685,7 @@
         <h3>Contacto</h3>
         <p>¿Dudas sobre esta política o sobre el juego? Escríbenos por Instagram: <a href="https://www.instagram.com/elpatotieneundato" target="_blank" rel="noopener">@elpatotieneundato</a>.</p>
         <button class="play" id="privacyBackBtn" type="button">Volver</button>
-        <p class="panel-foot">Última actualización: 1 de diciembre de 2026<br>elpato.wtf · Tap, Fly &amp; Repeat</p>
+        <p class="panel-foot">Última actualización: 9 de diciembre de 2026<br>elpato.wtf · Tap, Fly &amp; Repeat</p>
       </div>
     </div>
 
@@ -600,8 +700,8 @@
         <p>Puedes jugar libremente con fines personales y de entretenimiento. No está permitido usar el juego ni el sitio para fines ilegales, intentar dañar o interferir con su funcionamiento, ni copiar o explotar comercialmente su contenido sin autorización.</p>
         <h3>Propiedad del contenido</h3>
         <p>El Pato WTF, el personaje de El Pato, su nombre, gráficos, sonidos y código son propiedad de su creador. Nada en estos términos te transfiere derechos sobre ellos: jugar no te da ningún derecho de uso comercial sobre el personaje ni sobre el juego.</p>
-        <h3>Tu récord</h3>
-        <p>Tu mejor puntaje se guarda únicamente en tu navegador (localStorage), en tu propio dispositivo. No tiene valor monetario, no es transferible y puede perderse si borras los datos de tu navegador; no nos hacemos responsables de esa pérdida.</p>
+        <h3>Tu récord y el ranking global</h3>
+        <p>Tu apodo y tu mejor puntaje se envían a nuestro servidor y se publican en el ranking global del juego, visible para todos los jugadores. No tienen valor monetario, no son transferibles y pueden cambiar o desaparecer si el servicio cambia o deja de estar disponible; no nos hacemos responsables de esa pérdida. Intentar manipular el ranking o enviar puntajes falsos puede hacer que un puntaje sea retirado.</p>
         <h3>Publicidad</h3>
         <p>El sitio puede mostrar anuncios de terceros, como Google AdSense. El uso de cookies y el tratamiento de datos con fines publicitarios se explica en la política de privacidad, que puedes consultar aquí mismo, en Ajustes.</p>
         <h3>Responsabilidad</h3>
@@ -647,6 +747,30 @@
         <p class="panel-foot">elpato.wtf · Tap, Fly &amp; Repeat</p>
       </div>
     </div>
+
+    <!-- Ranking screen -->
+    <div class="overlay hidden" id="rankingScreen">
+      <div class="panel ranking-panel">
+        <h2 style="color:var(--yellow)">Ranking global</h2>
+        <p class="rank-status" id="rankStatus">Cargando el ranking…</p>
+        <div class="rank-list" id="rankList"></div>
+        <button class="play" id="rankCloseBtn" type="button">Volver</button>
+        <p class="panel-foot">elpato.wtf · Tap, Fly &amp; Repeat</p>
+      </div>
+    </div>
+
+    <!-- Nickname screen -->
+    <div class="overlay hidden" id="nickScreen">
+      <div class="panel">
+        <h2 style="color:var(--yellow)">Tu apodo</h2>
+        <p class="nick-hint">Con este nombre apareces en el ranking. Se guarda en este navegador, así que seguirá siendo el tuyo cuando vuelvas otro día.</p>
+        <input class="nick-input" id="nickInput" type="text" maxlength="14" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Escribe tu apodo">
+        <button class="play" id="nickSaveBtn" type="button">Guardar</button>
+        <button class="ghost" id="nickRandomBtn" type="button">Otro al azar</button>
+        <button class="ghost" id="nickCancelBtn" type="button">Cancelar</button>
+        <p class="panel-foot">elpato.wtf · Tap, Fly &amp; Repeat</p>
+      </div>
+    </div>
   </div>
 
 <script>
@@ -688,6 +812,18 @@
   var pauseSoundBtn = document.getElementById('pauseSoundBtn');
   var pauseSoundIcon = document.getElementById('pauseSoundIcon');
   var pauseSoundLabel = document.getElementById('pauseSoundLabel');
+  var nickBtn = document.getElementById('nickBtn');
+  var nickNameEl = document.getElementById('nickName');
+  var rankBtn = document.getElementById('rankBtn');
+  var rankingScreen = document.getElementById('rankingScreen');
+  var rankListEl = document.getElementById('rankList');
+  var rankStatusEl = document.getElementById('rankStatus');
+  var rankCloseBtn = document.getElementById('rankCloseBtn');
+  var nickScreen = document.getElementById('nickScreen');
+  var nickInput = document.getElementById('nickInput');
+  var nickSaveBtn = document.getElementById('nickSaveBtn');
+  var nickRandomBtn = document.getElementById('nickRandomBtn');
+  var nickCancelBtn = document.getElementById('nickCancelBtn');
 
   var W = 0, H = 0, DPR = 1, groundH = 0;
 
@@ -804,6 +940,7 @@
     finalBestEl.textContent = best;
     newBestEl.classList.toggle('hidden', !isNew);
     updateHud();
+    sendScore();
     setTimeout(function(){ overScreen.classList.remove('hidden'); }, 350);
   }
 
@@ -1196,13 +1333,15 @@
     if(!settingsScreen.classList.contains('hidden')) return;
     if(!privacyScreen.classList.contains('hidden')) return;
     if(!termsScreen.classList.contains('hidden')) return;
+    if(!rankingScreen.classList.contains('hidden')) return;
+    if(!nickScreen.classList.contains('hidden')) return;
     if(state === 'paused') return;
     audio();
     if(state === 'ready'){ startGame(); }
     else if(state === 'playing'){ flap(); }
   }
   function onUi(e){
-    var btns = [againBtn, shareBtn, resumeBtn, restartBtn, pauseBtn, gearBtn, soundToggle, settingsCloseBtn, pauseSoundBtn, privacyLink, privacyBackBtn, termsLink, termsBackBtn];
+    var btns = [againBtn, shareBtn, resumeBtn, restartBtn, pauseBtn, gearBtn, soundToggle, settingsCloseBtn, pauseSoundBtn, privacyLink, privacyBackBtn, termsLink, termsBackBtn, nickBtn, rankBtn, rankCloseBtn, nickSaveBtn, nickRandomBtn, nickCancelBtn, nickInput];
     for(var i = 0; i < btns.length; i++){
       if(btns[i] && (e.target === btns[i] || btns[i].contains(e.target))) return true;
     }
@@ -1217,6 +1356,10 @@
     e.preventDefault();
   }, { passive: false });
   document.addEventListener('keydown', function(e){
+    if(e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')){
+      if(e.code === 'Enter' && e.target === nickInput){ saveNick(); }
+      return;
+    }
     if(e.code === 'Space' || e.code === 'ArrowUp'){
       e.preventDefault();
       if(state === 'paused'){ resumeGame(); return; }
@@ -1376,10 +1519,186 @@
   termsScreen.addEventListener('touchstart', function(e){ e.stopPropagation(); }, { passive: true });
   termsScreen.addEventListener('wheel', function(e){ e.stopPropagation(); }, { passive: true });
 
+  /* ---------- Apodo del jugador (se guarda en este navegador) ---------- */
+  var NICK_KEY = 'patoBirdNick';
+  var NICK_A = ['Pato', 'Pato', 'Pato', 'Superpato', 'Patito', 'PatoNinja', 'PatoTurbo', 'PatoRey', 'PatoLoco', 'PatoMago', 'PatoFeliz', 'PatoPro'];
+  var NICK_B = ['Veloz', 'Bravo', 'Dorado', 'Alegre', 'Campeón', 'Estrella', 'Cometa', 'Saltarín', 'Volador', 'Genial', 'Rápido', 'Feroz'];
+  function randomNick(){
+    var a = NICK_A[Math.floor(Math.random() * NICK_A.length)];
+    var b = NICK_B[Math.floor(Math.random() * NICK_B.length)];
+    var name = a + b;
+    if(name.length <= 11){ name += String(Math.floor(Math.random() * 90) + 10); }
+    return name.slice(0, 14);
+  }
+  var nick = '';
+  try{ nick = (localStorage.getItem(NICK_KEY) || '').replace(/\s+/g, ' ').trim().slice(0, 14); }catch(e){ nick = ''; }
+  if(!nick){
+    nick = randomNick();
+    try{ localStorage.setItem(NICK_KEY, nick); }catch(e){}
+  }
+  function syncNick(){
+    nickNameEl.textContent = nick;
+  }
+  function openNick(){
+    nickInput.value = nick;
+    nickScreen.classList.remove('hidden');
+    setTimeout(function(){
+      try{ nickInput.focus(); nickInput.select(); }catch(e){}
+    }, 60);
+  }
+  function closeNick(){
+    nickScreen.classList.add('hidden');
+    if(nickInput && document.activeElement === nickInput){ nickInput.blur(); }
+  }
+  function saveNick(){
+    var v = nickInput.value.replace(/\s+/g, ' ').trim().slice(0, 14);
+    if(!v) v = randomNick();
+    nick = v;
+    try{ localStorage.setItem(NICK_KEY, nick); }catch(e){}
+    syncNick();
+    sendScore();
+    closeNick();
+  }
+  nickBtn.addEventListener('click', function(e){
+    e.stopPropagation();
+    audio();
+    openNick();
+  });
+  nickBtn.addEventListener('pointerdown', function(e){ e.stopPropagation(); });
+  nickSaveBtn.addEventListener('click', function(e){
+    e.stopPropagation();
+    saveNick();
+  });
+  nickSaveBtn.addEventListener('pointerdown', function(e){ e.stopPropagation(); });
+  nickRandomBtn.addEventListener('click', function(e){
+    e.stopPropagation();
+    nickInput.value = randomNick();
+    try{ nickInput.focus(); nickInput.select(); }catch(err){}
+  });
+  nickRandomBtn.addEventListener('pointerdown', function(e){ e.stopPropagation(); });
+  nickCancelBtn.addEventListener('click', function(e){
+    e.stopPropagation();
+    closeNick();
+  });
+  nickCancelBtn.addEventListener('pointerdown', function(e){ e.stopPropagation(); });
+  nickScreen.addEventListener('pointerdown', function(e){ e.stopPropagation(); });
+  nickScreen.addEventListener('touchstart', function(e){ e.stopPropagation(); }, { passive: true });
+  nickScreen.addEventListener('wheel', function(e){ e.stopPropagation(); }, { passive: true });
+
+  /* ---------- Ranking global (servidor) ---------- */
+  var PLAYER_KEY = 'patoBirdPlayerId';
+  var playerId = '';
+  try{ playerId = localStorage.getItem(PLAYER_KEY) || ''; }catch(e){ playerId = ''; }
+  if(!playerId){
+    playerId = 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 6);
+    try{ localStorage.setItem(PLAYER_KEY, playerId); }catch(e){}
+  }
+  var RANK_API = '/api/ranking';
+  function rankFetch(options){
+    var opts = options || {};
+    var ctrl = ('AbortController' in window) ? new AbortController() : null;
+    if(ctrl){
+      opts.signal = ctrl.signal;
+      setTimeout(function(){ try{ ctrl.abort(); }catch(e){} }, 9000);
+    }
+    return fetch(RANK_API, opts).then(function(r){
+      if(!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    });
+  }
+  // Envía el mejor puntaje al servidor; si la API falla, el juego sigue igual.
+  function sendScore(){
+    if(best <= 0 || !playerId) return;
+    try{
+      rankFetch({
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: nick, score: best, playerId: playerId })
+      }).catch(function(){});
+    }catch(e){}
+  }
+  function makeRankRow(pos, name, score, isYou){
+    var row = document.createElement('div');
+    row.className = 'rank-row' + (isYou ? ' you' : '');
+    var p = document.createElement('span');
+    p.className = 'rank-pos';
+    p.textContent = pos;
+    row.appendChild(p);
+    var n = document.createElement('span');
+    n.className = 'rank-name';
+    n.textContent = name;
+    row.appendChild(n);
+    if(isYou){
+      var t = document.createElement('span');
+      t.className = 'rank-you-tag';
+      t.textContent = 'TÚ';
+      row.appendChild(t);
+    }
+    var s = document.createElement('span');
+    s.className = 'rank-score';
+    s.textContent = score;
+    row.appendChild(s);
+    return row;
+  }
+  function renderRanking(list){
+    rankListEl.innerHTML = '';
+    var found = false;
+    for(var i = 0; i < list.length; i++){
+      var entry = list[i] || {};
+      var entryName = String(entry.name || 'Pato').slice(0, 14);
+      var entryScore = parseInt(entry.score, 10) || 0;
+      var isYou = !found && best > 0 && entryName === nick && entryScore === best;
+      if(isYou) found = true;
+      rankListEl.appendChild(makeRankRow(String(i + 1), entryName, entryScore, isYou));
+    }
+    if(!found && best > 0){
+      rankListEl.appendChild(makeRankRow('—', nick, best, true));
+    }
+    if(!list.length && best <= 0){
+      rankStatusEl.textContent = 'Todavía no hay puntajes. ¡Sé el primero en el ranking!';
+    } else {
+      rankStatusEl.textContent = 'Los mejores puntajes de todos los jugadores.';
+    }
+  }
+  function loadRanking(){
+    rankStatusEl.textContent = 'Cargando el ranking…';
+    rankListEl.innerHTML = '';
+    rankFetch().then(function(data){
+      renderRanking((data && data.ranking) || []);
+    }).catch(function(){
+      rankListEl.innerHTML = '';
+      rankStatusEl.textContent = 'No se pudo cargar el ranking global. Tu récord en este navegador es ' + best + '.';
+      if(best > 0) rankListEl.appendChild(makeRankRow('—', nick, best, true));
+    });
+  }
+  function openRanking(){
+    rankingScreen.classList.remove('hidden');
+    loadRanking();
+  }
+  function closeRanking(){
+    rankingScreen.classList.add('hidden');
+  }
+  rankBtn.addEventListener('click', function(e){
+    e.stopPropagation();
+    audio();
+    openRanking();
+  });
+  rankBtn.addEventListener('pointerdown', function(e){ e.stopPropagation(); });
+  rankCloseBtn.addEventListener('click', function(e){
+    e.stopPropagation();
+    closeRanking();
+  });
+  rankCloseBtn.addEventListener('pointerdown', function(e){ e.stopPropagation(); });
+  rankingScreen.addEventListener('pointerdown', function(e){ e.stopPropagation(); });
+  rankingScreen.addEventListener('touchstart', function(e){ e.stopPropagation(); }, { passive: true });
+  rankingScreen.addEventListener('wheel', function(e){ e.stopPropagation(); }, { passive: true });
+
   resize();
   reset();
   setState('ready');
   updateHud();
+  syncNick();
+  sendScore();
   syncSoundUI();
   requestAnimationFrame(function(){ resize(); reset(); });
   requestAnimationFrame(loop);
