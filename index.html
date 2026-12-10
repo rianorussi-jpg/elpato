@@ -216,7 +216,9 @@
   /* Título pixel */
   .pixel-title{
     margin:0;
-    transform:rotate(-2deg);
+    /* Bajado un poco con translateY: es solo visual, no altera el
+       reparto space-evenly ni mueve la barra superior ni el resto. */
+    transform:rotate(-2deg) translateY(12px);
     font-family:"Press Start 2P",monospace;
     text-transform:uppercase;
     line-height:1.12;
@@ -380,6 +382,10 @@
   /* Panel de instrucciones */
   .howto{
     margin:0;
+    /* Bajado un poco con translateY (solo visual, no toca el reparto
+       space-evenly); el hueco inferior y el padding de la pantalla
+       siguen dejando aire bajo el panel, sin rozar el borde. */
+    transform:translateY(8px);
     width:100%;
     background:var(--navy);
     border:3px solid var(--sky-line);
