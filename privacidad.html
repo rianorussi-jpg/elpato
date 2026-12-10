@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<link rel="icon" href="data:," />
+<meta name="description" content="Política de privacidad de El Pato WTF (elpato.wtf): un juego gratis en el navegador, sin cuentas ni datos personales. Tu récord se guarda solo en tu navegador." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+<title>Privacidad — El Pato WTF | elpato.wtf</title>
+<style>
+  :root{
+    --ink:#0a2432;
+    --navy:#0a3550;
+    --navy-deep:#071e2c;
+    --sky-line:#8fd8f2;
+    --yellow:#ffc61a;
+    --yellow-deep:#f59e0b;
+    --paper:#ffffff;
+  }
+  *{ box-sizing:border-box; }
+  html{ height:100%; }
+  body{
+    margin:0;
+    min-height:100%;
+    font-family:"Nunito","Trebuchet MS","Segoe UI",system-ui,sans-serif;
+    background:linear-gradient(180deg,#051824 0%, #0b2e3f 55%, #0d3a4f 100%);
+    color:#eaf7ff;
+    display:flex; flex-direction:column; align-items:center;
+    padding:calc(18px + env(safe-area-inset-top)) 14px calc(26px + env(safe-area-inset-bottom));
+  }
+  .wrap{
+    width:min(100%, 680px);
+    display:flex; flex-direction:column; align-items:center;
+  }
+  .domain-pill{
+    background:var(--navy);
+    border:3px solid var(--sky-line);
+    border-radius:999px;
+    padding:8px 16px;
+    font-family:"Baloo 2","Nunito",sans-serif;
+    font-weight:800; font-size:16px; letter-spacing:.12em;
+    color:#fff;
+    box-shadow:0 3px 0 rgba(7,30,44,.45);
+    white-space:nowrap;
+  }
+  .domain-pill b{ color:var(--yellow); font-weight:800; }
+  .pixel-title{
+    margin:26px 0 0;
+    transform:rotate(-2deg);
+    font-family:"Press Start 2P",monospace;
+    text-transform:uppercase;
+    font-size:clamp(24px,7vw,38px);
+    line-height:1.2;
+    color:var(--yellow);
+    text-shadow:4px 4px 0 var(--yellow-deep), 7px 7px 0 var(--ink), -3px -3px 0 var(--ink), 3px -3px 0 var(--ink), -3px 3px 0 var(--ink);
+    letter-spacing:2px;
+    text-align:center;
+  }
+  .subtitle{
+    margin:14px 0 0;
+    font-family:"Baloo 2","Nunito",sans-serif;
+    font-size:clamp(17px,4.6vw,20px); font-weight:700; color:#fff;
+    text-shadow:2px 2px 0 rgba(7,30,44,.55);
+    text-align:center;
+  }
+  .panel{
+    margin-top:22px;
+    width:100%;
+    background:var(--navy);
+    border:4px solid var(--sky-line);
+    border-radius:18px;
+    box-shadow:0 10px 0 rgba(7,30,44,.55);
+    padding:26px 28px 10px;
+    color:#eaf7ff;
+    text-align:left;
+  }
+  .panel p{
+    margin:0 0 16px;
+    font-size:16.5px; font-weight:600; line-height:1.55;
+  }
+  .panel h2{
+    margin:26px 0 10px;
+    font-family:"Press Start 2P",monospace;
+    font-size:14.5px; line-height:1.6; color:var(--yellow);
+    text-shadow:2px 2px 0 rgba(7,30,44,.6);
+  }
+  .panel h2:first-child{ margin-top:0; }
+  .panel a{
+    color:var(--yellow); font-weight:800;
+    text-decoration:underline; text-underline-offset:3px;
+    overflow-wrap:anywhere;
+  }
+  .panel a:hover, .panel a:focus-visible{ color:#ffd23f; }
+  .ads-link{
+    display:inline-block;
+    margin:0 0 16px;
+    background:var(--navy-deep);
+    border:3px solid var(--sky-line); border-radius:12px;
+    box-shadow:0 4px 0 rgba(7,30,44,.55);
+    padding:10px 16px;
+    font-family:"Baloo 2","Nunito",sans-serif;
+    font-size:15.5px; font-weight:800; color:#fff !important;
+    text-decoration:none !important;
+  }
+  .ads-link b{ color:var(--yellow); }
+  .ads-link:active{ transform:translateY(2px); box-shadow:0 2px 0 rgba(7,30,44,.55); }
+  a.play{
+    margin-top:22px;
+    display:inline-flex; align-items:center; justify-content:center; gap:10px;
+    font-family:"Press Start 2P",monospace;
+    background:linear-gradient(180deg,#ffd23f 0%, var(--yellow) 55%, #ffb300 100%);
+    color:var(--ink);
+    border:4px solid var(--ink); border-radius:14px;
+    box-shadow:0 6px 0 var(--ink), inset 0 -6px 0 rgba(230,126,0,.5);
+    font-size:14px; line-height:1.4;
+    padding:15px 24px; min-height:54px;
+    text-decoration:none;
+    text-align:center;
+  }
+  a.play:active{ transform:translateY(3px); box-shadow:0 2px 0 var(--ink); }
+  .foot{
+    margin:20px 0 0;
+    font-size:12.5px; font-weight:800; color:#9fd4e8; letter-spacing:.04em;
+    text-align:center; line-height:1.7;
+  }
+  @media (max-width:480px){
+    .panel{ padding:22px 18px 6px; }
+    .panel p{ font-size:15.5px; }
+  }
+</style>
+</head>
+<body>
+  <main class="wrap">
+    <div class="domain-pill">ELPATO<b>.WTF</b></div>
+    <h1 class="pixel-title">Privacidad</h1>
+    <p class="subtitle">Política de privacidad de El Pato WTF</p>
+
+    <section class="panel">
+      <p>El Pato WTF es un juego gratuito que se juega directamente en tu navegador, en <strong>elpato.wtf</strong>. Esta página explica, sin letra chica, qué datos se guardan cuando juegas y cuáles no.</p>
+
+      <h2>Sin cuentas ni datos personales</h2>
+      <p>El juego no pide registro, no tiene cuentas de usuario y nunca te pedimos tu nombre, correo, teléfono ni ningún otro dato personal. No hay formularios ni compras dentro del juego: solo entras, juegas y ya.</p>
+
+      <h2>Tu récord vive en tu navegador</h2>
+      <p>Tu récord (tu mejor puntaje) se guarda con <strong>localStorage</strong>, una función de tu propio navegador, únicamente en tu dispositivo. Ese dato <strong>no se envía a ningún servidor</strong> y nosotros no podemos verlo. Si borras los datos de navegación de elpato.wtf, o si juegas desde otro navegador o dispositivo, el récord empieza de cero.</p>
+
+      <h2>Publicidad y cookies (Google AdSense)</h2>
+      <p>Para mantener el juego gratis, elpato.wtf muestra anuncios con <strong>Google AdSense</strong>. Google y otros proveedores externos utilizan cookies para mostrar anuncios basados en tus visitas anteriores a este y a otros sitios web.</p>
+      <p>Gracias a las cookies de publicidad, Google y sus socios pueden mostrarte anuncios personalizados según tu navegación. Puedes inhabilitar la publicidad personalizada en cualquier momento desde la configuración de anuncios de Google:</p>
+      <a class="ads-link" href="https://www.google.com/settings/ads" target="_blank" rel="noopener">Inhabilitar la publicidad personalizada <b>→</b></a>
+      <p>También puedes bloquear o borrar las cookies desde los ajustes de tu navegador. Si lo haces, el juego sigue funcionando igual; lo único que cambia es la publicidad que ves.</p>
+
+      <h2>Acerca de El Pato WTF</h2>
+      <p>El Pato WTF (WTF = <em>Want to Fly?</em>) es un juego estilo Flappy protagonizado por El Pato: tocas para volar, esquivas los tubos y tratas de romper tu récord. Es gratis, se juega en el navegador y no requiere registro.</p>
+
+      <h2>Contacto</h2>
+      <p>¿Dudas sobre esta política o sobre el juego? Escríbenos por Instagram: <a href="https://www.instagram.com/elpatotieneundato" target="_blank" rel="noopener">@elpatotieneundato</a>.</p>
+    </section>
+
+    <a class="play" href="index.html">← Volver al juego</a>
+    <p class="foot">Última actualización: 1 de diciembre de 2026<br>elpato.wtf · Tap, Fly &amp; Repeat</p>
+  </main>
+</body>
+</html>
