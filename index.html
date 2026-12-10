@@ -313,26 +313,23 @@
     padding:7px 13px;
   }
 
-  /* Enlace de privacidad dentro de Ajustes */
-  .privacy-link-panel{
-    margin-top:10px;
-    display:flex; align-items:center; justify-content:center; gap:10px;
-    font-family:"Press Start 2P",monospace;
-    background:transparent;
-    color:#9fd4e8;
-    border:3px solid rgba(143,216,242,.5); border-radius:14px;
-    font-size:11px; line-height:1.4;
-    padding:12px 22px; min-height:48px; min-width:220px;
-    text-decoration:none;
+  /* Enlaces legales discretos dentro de Ajustes */
+  .legal-links{
+    margin-top:12px;
+    display:flex; align-items:center; justify-content:center; gap:4px; flex-wrap:wrap;
+  }
+  .legal-link{
+    background:none; border:none; padding:6px 8px; min-height:32px;
+    font-family:"Nunito",sans-serif; font-size:13px; font-weight:700;
+    color:#7fa8bc;
+    text-decoration:underline; text-underline-offset:3px; text-decoration-color:rgba(143,216,242,.35);
     cursor:pointer;
   }
-  .privacy-link-panel:hover, .privacy-link-panel:focus-visible{
-    color:#fff; border-color:var(--sky-line);
-  }
-  .privacy-link-panel:active{ transform:translateY(2px); }
+  .legal-link:hover, .legal-link:focus-visible{ color:#d8f2ff; }
+  .legal-sep{ color:#52707f; font-size:13px; font-weight:700; }
 
-  /* Panel de privacidad (se abre dentro de la misma página) */
-  #privacyScreen{ justify-content:center; }
+  /* Paneles legales (privacidad y términos, dentro de la misma página) */
+  #privacyScreen, #termsScreen{ justify-content:center; }
   .privacy-panel{
     width:min(430px, 92vw);
     max-height:100%;
@@ -562,7 +559,11 @@
           <button class="switch" id="soundToggle" type="button" role="switch" aria-checked="true" aria-label="Activar o desactivar el sonido"><i></i></button>
         </div>
         <button class="play" id="settingsCloseBtn" type="button">Listo</button>
-        <button class="privacy-link-panel" id="privacyLink" type="button">Privacidad</button>
+        <div class="legal-links">
+          <button class="legal-link" id="privacyLink" type="button">Privacidad</button>
+          <span class="legal-sep" aria-hidden="true">·</span>
+          <button class="legal-link" id="termsLink" type="button">Términos y condiciones</button>
+        </div>
         <p class="panel-foot">elpato.wtf · Tap, Fly &amp; Repeat</p>
       </div>
     </div>
@@ -585,6 +586,32 @@
         <p>¿Dudas sobre esta política o sobre el juego? Escríbenos por Instagram: <a href="https://www.instagram.com/elpatotieneundato" target="_blank" rel="noopener">@elpatotieneundato</a>.</p>
         <button class="play" id="privacyBackBtn" type="button">Volver</button>
         <p class="panel-foot">Última actualización: 1 de diciembre de 2026<br>elpato.wtf · Tap, Fly &amp; Repeat</p>
+      </div>
+    </div>
+
+    <!-- Terms screen (dentro de la misma página) -->
+    <div class="overlay hidden" id="termsScreen">
+      <div class="panel privacy-panel">
+        <h2>Términos y condiciones</h2>
+        <p>Estos son los términos de uso de <strong>El Pato WTF</strong>, el juego gratuito de <strong>elpato.wtf</strong>. Al entrar y jugar aceptas estas condiciones; son cortitas y sin letra chica.</p>
+        <h3>El juego</h3>
+        <p>El Pato WTF es un juego gratuito que se juega en tu navegador, sin registro y sin compras dentro del juego. Se ofrece «tal cual», sin garantías de ningún tipo: puede cambiar, actualizarse o dejar de estar disponible en cualquier momento y sin aviso.</p>
+        <h3>Uso del juego</h3>
+        <p>Puedes jugar libremente con fines personales y de entretenimiento. No está permitido usar el juego ni el sitio para fines ilegales, intentar dañar o interferir con su funcionamiento, ni copiar o explotar comercialmente su contenido sin autorización.</p>
+        <h3>Propiedad del contenido</h3>
+        <p>El Pato WTF, el personaje de El Pato, su nombre, gráficos, sonidos y código son propiedad de su creador. Nada en estos términos te transfiere derechos sobre ellos: jugar no te da ningún derecho de uso comercial sobre el personaje ni sobre el juego.</p>
+        <h3>Tu récord</h3>
+        <p>Tu mejor puntaje se guarda únicamente en tu navegador (localStorage), en tu propio dispositivo. No tiene valor monetario, no es transferible y puede perderse si borras los datos de tu navegador; no nos hacemos responsables de esa pérdida.</p>
+        <h3>Publicidad</h3>
+        <p>El sitio puede mostrar anuncios de terceros, como Google AdSense. El uso de cookies y el tratamiento de datos con fines publicitarios se explica en la política de privacidad, que puedes consultar aquí mismo, en Ajustes.</p>
+        <h3>Responsabilidad</h3>
+        <p>En la medida que permite la ley, no nos hacemos responsables por daños derivados del uso o de la imposibilidad de usar el juego, incluyendo interrupciones del servicio o la pérdida de tu récord guardado localmente.</p>
+        <h3>Cambios a estos términos</h3>
+        <p>Podemos actualizar estos términos cuando el juego cambie. La versión vigente será siempre la publicada en esta página, con su fecha de actualización.</p>
+        <h3>Contacto</h3>
+        <p>¿Dudas sobre estos términos o sobre el juego? Escríbenos por Instagram: <a href="https://www.instagram.com/elpatotieneundato" target="_blank" rel="noopener">@elpatotieneundato</a>.</p>
+        <button class="play" id="termsBackBtn" type="button">Volver</button>
+        <p class="panel-foot">Última actualización: 9 de diciembre de 2026<br>elpato.wtf · Tap, Fly &amp; Repeat</p>
       </div>
     </div>
 
@@ -654,6 +681,10 @@
   var privacyScreen = document.getElementById('privacyScreen');
   var privacyPanel = privacyScreen.querySelector('.privacy-panel');
   var privacyBackBtn = document.getElementById('privacyBackBtn');
+  var termsLink = document.getElementById('termsLink');
+  var termsScreen = document.getElementById('termsScreen');
+  var termsPanel = termsScreen.querySelector('.privacy-panel');
+  var termsBackBtn = document.getElementById('termsBackBtn');
   var pauseSoundBtn = document.getElementById('pauseSoundBtn');
   var pauseSoundIcon = document.getElementById('pauseSoundIcon');
   var pauseSoundLabel = document.getElementById('pauseSoundLabel');
@@ -1164,13 +1195,14 @@
     if(e) e.preventDefault();
     if(!settingsScreen.classList.contains('hidden')) return;
     if(!privacyScreen.classList.contains('hidden')) return;
+    if(!termsScreen.classList.contains('hidden')) return;
     if(state === 'paused') return;
     audio();
     if(state === 'ready'){ startGame(); }
     else if(state === 'playing'){ flap(); }
   }
   function onUi(e){
-    var btns = [againBtn, shareBtn, resumeBtn, restartBtn, pauseBtn, gearBtn, soundToggle, settingsCloseBtn, pauseSoundBtn, privacyLink, privacyBackBtn];
+    var btns = [againBtn, shareBtn, resumeBtn, restartBtn, pauseBtn, gearBtn, soundToggle, settingsCloseBtn, pauseSoundBtn, privacyLink, privacyBackBtn, termsLink, termsBackBtn];
     for(var i = 0; i < btns.length; i++){
       if(btns[i] && (e.target === btns[i] || btns[i].contains(e.target))) return true;
     }
@@ -1317,6 +1349,32 @@
   privacyScreen.addEventListener('pointerdown', function(e){ e.stopPropagation(); });
   privacyScreen.addEventListener('touchstart', function(e){ e.stopPropagation(); }, { passive: true });
   privacyScreen.addEventListener('wheel', function(e){ e.stopPropagation(); }, { passive: true });
+  /* ---------- Términos y condiciones (panel dentro de la misma página) ---------- */
+  function openTerms(){
+    settingsScreen.classList.add('hidden');
+    termsScreen.classList.remove('hidden');
+    if(termsPanel) termsPanel.scrollTop = 0;
+  }
+  function closeTerms(){
+    termsScreen.classList.add('hidden');
+    settingsScreen.classList.remove('hidden');
+  }
+  if(termsLink){
+    termsLink.addEventListener('click', function(e){
+      e.stopPropagation();
+      openTerms();
+    });
+    termsLink.addEventListener('pointerdown', function(e){ e.stopPropagation(); });
+  }
+  termsBackBtn.addEventListener('click', function(e){
+    e.stopPropagation();
+    closeTerms();
+  });
+  termsBackBtn.addEventListener('pointerdown', function(e){ e.stopPropagation(); });
+  // Igual que en privacidad: los toques dentro del panel no llegan al lienzo.
+  termsScreen.addEventListener('pointerdown', function(e){ e.stopPropagation(); });
+  termsScreen.addEventListener('touchstart', function(e){ e.stopPropagation(); }, { passive: true });
+  termsScreen.addEventListener('wheel', function(e){ e.stopPropagation(); }, { passive: true });
 
   resize();
   reset();
