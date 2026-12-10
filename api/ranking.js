@@ -1,49 +1,58 @@
 // Ranking global de El Pato WTF (elpato.wtf).
-// Guarda los jugadores en un JSON (ranking.json) dentro del almacenamiento
-// privado Vercel Blob conectado al proyecto. Cada jugador se identifica con
-// un playerId aleatorio generado en su navegador; solo se guardan su apodo
-// y su mejor puntaje. Sin cuentas ni datos personales.
+// Los jugadores se guardan en Supabase (proyecto Guti), en la tabla
+// public.elpatowtf_players. Cada jugador se identifica con un playerId
+// aleatorio generado en su navegador; solo se guardan su apodo y su mejor
+// puntaje. Sin cuentas ni datos personales.
 //
 // GET  /api/ranking -> { ranking: [{ name, score }, ...] }  (top 20)
 // POST /api/ranking  { name, score, playerId }
-//      -> guarda o actualiza el mejor puntaje del jugador
+//      -> guarda o actualiza el mejor puntaje del jugador (RPC
+//         elpatowtf_submit_score)
 //      -> { ranking: [{ name, score }, ...] }  (top 20)
+//
+// Variables de entorno en Vercel: SUPABASE_URL y SUPABASE_PUBLISHABLE_KEY
+// (clave publicable sb_publishable_; se manda solo como header apikey).
 
-const { get, put } = require('@vercel/blob');
-
-const PATHNAME = 'ranking.json';
 const MAX_NAME = 14;
 
-async function readPlayers() {
-  try {
-    const result = await get(PATHNAME, { access: 'private' });
-    if (!result || result.statusCode !== 200 || !result.stream) return [];
-    const text = await new Response(result.stream).text();
-    const data = JSON.parse(text);
-    if (!Array.isArray(data)) return [];
-    return data.filter(function (p) {
-      return p && typeof p.id === 'string' && typeof p.name === 'string' &&
-        typeof p.score === 'number' && isFinite(p.score);
-    });
-  } catch (e) {
-    return [];
-  }
+function supabaseConfig() {
+  const url = String(process.env.SUPABASE_URL || '').replace(/\/+$/, '');
+  const key = String(process.env.SUPABASE_PUBLISHABLE_KEY || '');
+  return url && key ? { url: url, key: key } : null;
 }
 
-function top20(players) {
-  return players
-    .slice()
-    .sort(function (a, b) { return b.score - a.score; })
-    .slice(0, 20)
-    .map(function (p) { return { name: p.name, score: p.score }; });
+async function fetchTop20(cfg) {
+  const url = cfg.url + '/rest/v1/elpatowtf_players' +
+    '?select=nickname,best_score&order=best_score.desc,updated_at.asc&limit=20';
+  const resp = await fetch(url, {
+    headers: { apikey: cfg.key, Accept: 'application/json' }
+  });
+  if (!resp.ok) throw new Error('Supabase GET ' + resp.status);
+  const rows = await resp.json();
+  if (!Array.isArray(rows)) return [];
+  return rows
+    .filter(function (r) {
+      return r && typeof r.nickname === 'string' &&
+        typeof r.best_score === 'number' && isFinite(r.best_score);
+    })
+    .map(function (r) { return { name: r.nickname, score: r.best_score }; });
 }
 
 module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
 
+  const cfg = supabaseConfig();
+  if (!cfg) {
+    return res.status(500).json({ error: 'Falta la configuración de Supabase.' });
+  }
+
   if (req.method === 'GET') {
-    const players = await readPlayers();
-    return res.status(200).json({ ranking: top20(players) });
+    try {
+      const ranking = await fetchTop20(cfg);
+      return res.status(200).json({ ranking: ranking });
+    } catch (e) {
+      return res.status(502).json({ error: 'No se pudo leer el ranking.' });
+    }
   }
 
   if (req.method === 'POST') {
@@ -61,25 +70,27 @@ module.exports = async function handler(req, res) {
       return res.status(400).json({ error: 'Datos inválidos: se requiere name, score y playerId.' });
     }
 
-    const players = await readPlayers();
-    let found = null;
-    for (let i = 0; i < players.length; i++) {
-      if (players[i].id === playerId) { found = players[i]; break; }
-    }
-    if (found) {
-      found.name = name;
-      if (score > found.score) found.score = score;
-    } else {
-      players.push({ id: playerId, name: name, score: score });
-    }
+    try {
+      const resp = await fetch(cfg.url + '/rest/v1/rpc/elpatowtf_submit_score', {
+        method: 'POST',
+        headers: {
+          apikey: cfg.key,
+          'Content-Type': 'application/json',
+          Accept: 'application/json'
+        },
+        body: JSON.stringify({
+          p_player_id: playerId,
+          p_nickname: name,
+          p_score: score
+        })
+      });
+      if (!resp.ok) throw new Error('Supabase RPC ' + resp.status);
 
-    await put(PATHNAME, JSON.stringify(players), {
-      access: 'private',
-      allowOverwrite: true,
-      contentType: 'application/json'
-    });
-
-    return res.status(200).json({ ranking: top20(players) });
+      const ranking = await fetchTop20(cfg);
+      return res.status(200).json({ ranking: ranking });
+    } catch (e) {
+      return res.status(502).json({ error: 'No se pudo guardar el puntaje.' });
+    }
   }
 
   res.setHeader('Allow', 'GET, POST');
