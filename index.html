@@ -283,15 +283,13 @@
   /* Botón de ranking bajo el botón de jugar */
   .rank-btn{
     margin-top:14px;
-    display:inline-flex; align-items:center; gap:10px;
+    display:inline-flex; align-items:center; justify-content:center;
     background:var(--navy);
     border:3px solid var(--sky-line);
     border-radius:12px;
     box-shadow:0 4px 0 rgba(7,30,44,.5);
-    padding:10px 20px;
-    font-family:"Press Start 2P",monospace;
-    font-size:13px; color:#fff;
-    cursor:pointer; line-height:1.3;
+    padding:11px;
+    cursor:pointer; line-height:1;
   }
   .rank-btn svg{ width:22px; height:22px; flex:none; }
   .rank-btn:active{ transform:translateY(2px); box-shadow:0 2px 0 rgba(7,30,44,.5); }
@@ -613,7 +611,6 @@
 
       <button class="rank-btn" id="rankBtn" type="button" aria-label="Ver el ranking">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.6l1.5 3 3.3.5-2.4 2.3.6 3.3L12 9.1l-3 1.6.6-3.3L7.2 5.1l3.3-.5z" fill="#ffc61a"/><rect x="9.2" y="12.4" width="5.6" height="8.6" fill="#ffc61a"/><rect x="2.6" y="15" width="5.6" height="6" fill="#8fd8f2"/><rect x="15.8" y="13.8" width="5.6" height="7.2" fill="#ffffff"/></svg>
-        Ranking
       </button>
 
       <div class="howto">
