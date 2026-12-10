@@ -297,6 +297,11 @@
   .rank-zone{
     width:100%;
     display:flex; align-items:center; justify-content:center;
+    /* Bajado un poquito con translateY (solo visual, no toca el
+       reparto space-evenly ni mueve JUGAR ni el panel): como el panel
+       de instrucciones ya va bajado 8px, el centro entre JUGAR y el
+       panel también bajó, y con esto el icono queda centrado ahí. */
+    transform:translateY(6px);
   }
   .rank-btn{
     display:inline-flex; align-items:center; justify-content:center;
