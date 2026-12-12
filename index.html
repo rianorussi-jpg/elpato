@@ -6,6 +6,7 @@
 <meta name="color-scheme" content="light" />
 <link rel="icon" href="data:," />
 <meta name="description" content="El Pato WTF (Want to Fly?) — el juego de elpato.wtf. Tap, Fly & Repeat: toca para volar, esquiva los tubos y rompe tu récord." />
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9096475280959254" crossorigin="anonymous"></script>
 <style>
   /* Fuentes embebidas (antes Google Fonts): Press Start 2P, Baloo 2 y Nunito,
      subsets latin + latin-ext, como data URI base64 para que el juego se vea
@@ -97,6 +98,58 @@
     min-height:0;
     display:flex; flex-direction:column;
     box-shadow:0 0 0 1px rgba(127,216,247,.18), 0 0 70px rgba(0,0,0,.5);
+  }
+
+  /* ---------- Banner publicitario único (estilo Flappy original) ----------
+     Un solo banner, fuera del área de juego: al cargar la página se
+     elige al azar si va arriba o abajo y ahí se queda toda la visita
+     (nunca en los dos lados, nunca se mueve a mitad de partida). Su
+     alto queda reservado desde el primer pintado, así el juego se
+     encoge ese espacio y nada salta cuando cargue el anuncio. Como
+     vive fuera de .stage, tocarlo no hace aletear al pato. Mientras
+     no haya unidad de anuncio, muestra una promo propia discreta. */
+  .ad-banner{
+    flex:0 0 auto;
+    width:min(100vw, 480px);
+    height:calc(50px + env(safe-area-inset-top, 0px));
+    padding-top:env(safe-area-inset-top, 0px);
+    display:flex; align-items:center; justify-content:center; gap:10px;
+    background:var(--navy-deep);
+    color:#fff; text-decoration:none;
+    font-family:"Baloo 2","Nunito",sans-serif;
+    touch-action:manipulation;
+    overflow:hidden; white-space:nowrap;
+  }
+  body.ad-bottom .ad-banner{
+    order:2;
+    height:calc(50px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    padding-top:0;
+    padding-bottom:max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+  }
+  .ad-banner .ad-tag{
+    flex:none;
+    font-size:9px; font-weight:800; letter-spacing:.14em; text-transform:uppercase;
+    color:#7fa8bc; border:1.5px solid rgba(143,216,242,.45); border-radius:4px;
+    padding:2px 5px; line-height:1;
+  }
+  .ad-banner .ad-copy{ font-size:15px; font-weight:800; line-height:1.15; }
+  .ad-banner .ad-copy b{ color:var(--yellow); }
+  .ad-banner .ad-sub{ display:none; font-size:13px; font-weight:700; color:#9fd4e8; }
+  @media (max-width:380px){
+    .ad-banner{ gap:6px; }
+    .ad-banner .ad-copy{ font-size:13px; }
+  }
+  @media (min-width:760px){
+    .ad-banner{
+      width:min(100vw, 728px);
+      height:calc(90px + env(safe-area-inset-top, 0px));
+    }
+    body.ad-bottom .ad-banner{
+      height:calc(90px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    }
+    .ad-banner .ad-copy{ font-size:19px; }
+    .ad-banner .ad-sub{ display:block; }
+    .ad-banner .ad-text{ text-align:left; }
   }
   #game{
     display:block; width:100%; flex:1 1 auto; min-height:0;
@@ -440,6 +493,7 @@
     cursor:pointer;
   }
   .legal-link:hover, .legal-link:focus-visible{ color:#d8f2ff; }
+  a.legal-link{ display:inline-flex; align-items:center; text-decoration:underline; }
   .legal-sep{ color:#52707f; font-size:13px; font-weight:700; }
 
   /* Paneles legales (privacidad y términos, dentro de la misma página) */
@@ -602,6 +656,22 @@
 </style>
 </head>
 <body>
+  <!-- Banner único: arriba o abajo, al azar en cada visita. El espacio
+       queda reservado para el anuncio de AdSense; por ahora lleva una
+       promo propia de El Pato Tiene un Dato. -->
+  <a class="ad-banner" id="adBanner" href="https://www.instagram.com/elpatotieneundato" target="_blank" rel="noopener" aria-label="El Pato Tiene un Dato en Instagram">
+    <span class="ad-tag">Promo</span>
+    <span class="ad-text">
+      <span class="ad-copy">El Pato Tiene un <b>Dato</b> · @elpatotieneundato</span>
+      <span class="ad-sub">Datos curiosos todos los días en Instagram, Facebook, TikTok y YouTube</span>
+    </span>
+  </a>
+  <script>
+    /* Posición del banner: se sortea una vez al cargar (arriba o abajo)
+       y no cambia durante la visita, para que el juego no se mueva
+       a mitad de partida. */
+    if (Math.random() < 0.5) { document.body.classList.add('ad-bottom'); }
+  </script>
   <div class="stage" id="stage" data-state="ready">
     <canvas id="game" aria-label="Juego El Pato WTF: toca, haz clic o pulsa Espacio para volar entre los tubos"></canvas>
 
@@ -696,6 +766,8 @@
           <button class="legal-link" id="privacyLink" type="button">Privacidad</button>
           <span class="legal-sep" aria-hidden="true">·</span>
           <button class="legal-link" id="termsLink" type="button">Términos y condiciones</button>
+          <span class="legal-sep" aria-hidden="true">·</span>
+          <a class="legal-link" id="aboutLink" href="acerca.html">Acerca del juego</a>
         </div>
         <p class="panel-foot">elpato.wtf · Tap, Fly &amp; Repeat</p>
       </div>
@@ -711,7 +783,7 @@
         <h3>Tu apodo y tu récord en el ranking global</h3>
         <p>El juego tiene un <strong>ranking global</strong> con los mejores puntajes de todos los jugadores. Para que aparezcas en él, tu apodo y tu mejor puntaje <strong>sí se envían a nuestro servidor</strong> y se guardan ahí, junto a un identificador aleatorio de jugador que se crea en tu navegador. Es solo eso: tu apodo (el que tú eliges) y tu puntaje; no se pide ninguna cuenta ni ningún dato personal. En tu navegador también se guarda una copia local con <strong>localStorage</strong> (tu récord, tu apodo y ese identificador). Si borras los datos de navegación de elpato.wtf, o si juegas desde otro navegador o dispositivo, el récord local empieza de cero, se te asigna un apodo nuevo y apareces como un jugador nuevo en el ranking.</p>
         <h3>Publicidad y cookies (Google AdSense)</h3>
-        <p>Para mantener el juego gratis, elpato.wtf muestra anuncios con <strong>Google AdSense</strong>. Google y otros proveedores externos utilizan cookies para mostrar anuncios basados en tus visitas anteriores a este y a otros sitios web.</p>
+        <p>Para mantener el juego gratis, elpato.wtf puede mostrar anuncios a través de <strong>Google AdSense</strong>. Google y otros proveedores externos utilizan cookies para mostrar anuncios basados en tus visitas anteriores a este y a otros sitios web.</p>
         <p>Puedes inhabilitar la publicidad personalizada en cualquier momento desde la <a href="https://www.google.com/settings/ads" target="_blank" rel="noopener">configuración de anuncios de Google</a>. También puedes bloquear o borrar las cookies desde los ajustes de tu navegador; si lo haces, el juego sigue funcionando igual.</p>
         <h3>Acerca de El Pato WTF</h3>
         <p>El Pato WTF (WTF = <em>Want to Fly?</em>) es un juego estilo Flappy protagonizado por El Pato: tocas para volar, esquivas los tubos y tratas de romper tu récord. Es gratis, se juega en el navegador y no requiere registro.</p>
@@ -839,6 +911,8 @@
   var privacyPanel = privacyScreen.querySelector('.privacy-panel');
   var privacyBackBtn = document.getElementById('privacyBackBtn');
   var termsLink = document.getElementById('termsLink');
+  var aboutLink = document.getElementById('aboutLink');
+  var adBanner = document.getElementById('adBanner');
   var termsScreen = document.getElementById('termsScreen');
   var termsPanel = termsScreen.querySelector('.privacy-panel');
   var termsBackBtn = document.getElementById('termsBackBtn');
@@ -1374,11 +1448,15 @@
     else if(state === 'playing'){ flap(); }
   }
   function onUi(e){
-    var btns = [againBtn, shareBtn, resumeBtn, restartBtn, pauseBtn, gearBtn, soundToggle, settingsCloseBtn, pauseSoundBtn, privacyLink, privacyBackBtn, termsLink, termsBackBtn, nickBtn, rankBtn, rankCloseBtn, nickSaveBtn, nickRandomBtn, nickCancelBtn, nickInput];
+    var btns = [againBtn, shareBtn, resumeBtn, restartBtn, pauseBtn, gearBtn, soundToggle, settingsCloseBtn, pauseSoundBtn, privacyLink, privacyBackBtn, termsLink, termsBackBtn, aboutLink, adBanner, nickBtn, rankBtn, rankCloseBtn, nickSaveBtn, nickRandomBtn, nickCancelBtn, nickInput];
     for(var i = 0; i < btns.length; i++){
       if(btns[i] && (e.target === btns[i] || btns[i].contains(e.target))) return true;
     }
     return false;
+  }
+  if(adBanner){
+    adBanner.addEventListener('pointerdown', function(e){ e.stopPropagation(); });
+    adBanner.addEventListener('touchstart', function(e){ e.stopPropagation(); }, { passive: true });
   }
   stage.addEventListener('pointerdown', function(e){
     if(onUi(e)) return;
