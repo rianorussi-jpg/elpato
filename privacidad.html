@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light" />
 <link rel="icon" href="data:," />
-<meta name="description" content="Política de privacidad de El Pato WTF (elpato.wtf): un juego gratis en el navegador, sin cuentas ni datos personales. Tu apodo y tu mejor puntaje se envían al servidor solo para el ranking global." />
+<meta name="description" content="Política de privacidad de El Pato WTF (elpato.wtf y su app móvil para iOS y Android): un juego gratis, sin cuentas ni datos personales. Tu apodo y tu mejor puntaje se envían al servidor solo para el ranking global, y la publicidad se muestra con Google AdSense en la web y Google AdMob en la app." />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
@@ -81,6 +81,13 @@
     margin:0 0 16px;
     font-size:16.5px; font-weight:600; line-height:1.55;
   }
+  .panel ul{
+    margin:0 0 16px;
+    padding-left:22px;
+    font-size:16.5px; font-weight:600; line-height:1.55;
+  }
+  .panel li{ margin:0 0 8px; }
+  .panel li::marker{ color:var(--yellow); }
   .panel h2{
     margin:26px 0 10px;
     font-family:"Press Start 2P",monospace;
@@ -128,7 +135,7 @@
   }
   @media (max-width:480px){
     .panel{ padding:22px 18px 6px; }
-    .panel p{ font-size:15.5px; }
+    .panel p, .panel ul{ font-size:15.5px; }
   }
 </style>
 </head>
@@ -139,29 +146,39 @@
     <p class="subtitle">Política de privacidad de El Pato WTF</p>
 
     <section class="panel">
-      <p>El Pato WTF es un juego gratuito que se juega directamente en tu navegador, en <strong>elpato.wtf</strong>. Esta página explica, sin letra chica, qué datos se guardan cuando juegas y cuáles no.</p>
+      <p>El Pato WTF es un juego gratuito que se juega directamente en tu navegador, en <strong>elpato.wtf</strong>, y también en su <strong>app móvil para iOS y Android</strong>. Esta política de privacidad aplica tanto al sitio web como a la app, y explica, sin letra chica, qué datos se guardan cuando juegas y cuáles no.</p>
 
       <h2>Sin cuentas ni datos personales</h2>
-      <p>El juego no pide registro, no tiene cuentas de usuario y nunca te pedimos tu nombre, correo, teléfono ni ningún otro dato personal. No hay formularios ni compras dentro del juego: solo entras, juegas y ya.</p>
+      <p>El juego no pide registro, no tiene cuentas de usuario y nunca te pedimos tu nombre, correo, teléfono ni ningún otro dato personal, ni en la web ni en la app. No hay formularios ni compras dentro del juego: solo entras, juegas y ya.</p>
 
       <h2>Tu apodo y tu récord en el ranking global</h2>
-      <p>El juego tiene un <strong>ranking global</strong> con los mejores puntajes de todos los jugadores. Para que aparezcas en él, tu apodo y tu mejor puntaje <strong>sí se envían a nuestro servidor</strong> y se guardan ahí, junto a un identificador aleatorio de jugador que se crea en tu navegador. Es solo eso: tu apodo (el que tú eliges) y tu puntaje; no se pide ninguna cuenta ni ningún dato personal. En tu navegador también se guarda una copia local con <strong>localStorage</strong> (tu récord, tu apodo y ese identificador). Si borras los datos de navegación de elpato.wtf, o si juegas desde otro navegador o dispositivo, el récord local empieza de cero, se te asigna un apodo nuevo y apareces como un jugador nuevo en el ranking.</p>
+      <p>El juego tiene un <strong>ranking global</strong> con los mejores puntajes de todos los jugadores. Para que aparezcas en él, tu apodo y tu mejor puntaje <strong>sí se envían a nuestro servidor</strong> y se guardan ahí, junto a un identificador aleatorio de jugador que se crea en tu navegador o en la app. Es solo eso: tu apodo (el que tú eliges) y tu puntaje; no se pide ninguna cuenta ni ningún dato personal. Tu récord también se guarda localmente en tu dispositivo: en el navegador, con <strong>localStorage</strong>, y en la app, en su almacenamiento local (tu récord, tu apodo y ese identificador). Si borras los datos de navegación de elpato.wtf, desinstalas la app o juegas desde otro navegador o dispositivo, el récord local empieza de cero, se te asigna un apodo nuevo y apareces como un jugador nuevo en el ranking.</p>
 
-      <h2>Publicidad y cookies (Google AdSense)</h2>
+      <h2>Publicidad en la web y cookies (Google AdSense)</h2>
       <p>Para mantener el juego gratis, elpato.wtf puede mostrar anuncios a través de <strong>Google AdSense</strong>. Google y otros proveedores externos utilizan cookies para mostrar anuncios basados en tus visitas anteriores a este y a otros sitios web.</p>
       <p>Gracias a las cookies de publicidad, Google y sus socios pueden mostrarte anuncios personalizados según tu navegación. Puedes inhabilitar la publicidad personalizada en cualquier momento desde la configuración de anuncios de Google:</p>
       <a class="ads-link" href="https://www.google.com/settings/ads" target="_blank" rel="noopener">Inhabilitar la publicidad personalizada <b>→</b></a>
       <p>También puedes bloquear o borrar las cookies desde los ajustes de tu navegador. Si lo haces, el juego sigue funcionando igual; lo único que cambia es la publicidad que ves.</p>
 
+      <h2>Publicidad en la app (Google AdMob)</h2>
+      <p>La app móvil de El Pato WTF muestra un <strong>banner de publicidad de Google AdMob</strong>. Para mostrar y medir esos anuncios, Google puede recopilar, entre otros, estos datos de tu dispositivo:</p>
+      <ul>
+        <li><strong>Identificadores del dispositivo</strong>, como el IDFA en iOS —solo si lo autorizas en el aviso de rastreo de Apple— y el ID de publicidad en Android.</li>
+        <li><strong>Datos de uso e interacciones con los anuncios</strong>, como las veces que un anuncio se muestra o se toca.</li>
+        <li><strong>Datos de diagnóstico</strong>, como información de rendimiento y de errores relacionada con la publicidad.</li>
+      </ul>
+      <p>Google usa esos datos para mostrar anuncios (personalizados cuando lo permites), medir su rendimiento y limitar cuántas veces ves el mismo anuncio. El tratamiento de esos datos por parte de Google se rige por su propia política de privacidad, que puedes consultar aquí: <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">policies.google.com/privacy</a>.</p>
+      <p>Tú decides: en <strong>iOS</strong> puedes negar el rastreo en el aviso de Apple al abrir la app, o cambiar tu decisión después en los ajustes de privacidad de tu dispositivo. En <strong>Android</strong>, puedes limitar o eliminar tu ID de publicidad y desactivar la personalización de anuncios en los ajustes de privacidad de tu dispositivo. Si niegas el rastreo o limitas la personalización, el juego sigue funcionando igual; lo único que cambia es que los anuncios pueden ser menos personalizados.</p>
+
       <h2>Acerca de El Pato WTF</h2>
-      <p>El Pato WTF (WTF = <em>Want to Fly?</em>) es un juego estilo Flappy protagonizado por El Pato: tocas para volar, esquivas los tubos y tratas de romper tu récord. Es gratis, se juega en el navegador y no requiere registro.</p>
+      <p>El Pato WTF (WTF = <em>Want to Fly?</em>) es un juego estilo Flappy protagonizado por El Pato: tocas para volar, esquivas los tubos y tratas de romper tu récord. Es gratis, se juega en el navegador y en la app móvil, y no requiere registro.</p>
 
       <h2>Contacto</h2>
       <p>¿Dudas sobre esta política o sobre el juego? Escríbenos por Instagram: <a href="https://www.instagram.com/elpatotieneundato" target="_blank" rel="noopener">@elpatotieneundato</a>.</p>
     </section>
 
     <a class="play" href="index.html">← Volver al juego</a>
-    <p class="foot">Última actualización: 9 de diciembre de 2026<br>elpato.wtf · Tap, Fly &amp; Repeat</p>
+    <p class="foot">Última actualización: 12 de diciembre de 2026<br>elpato.wtf · Tap, Fly &amp; Repeat</p>
   </main>
 </body>
 </html>
