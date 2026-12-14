@@ -836,6 +836,7 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v10.2" stroke="#8fd8f2" stroke-width="2.4" stroke-linecap="round" fill="none"/><path d="M7.2 7 12 2.4 16.8 7" stroke="#8fd8f2" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M5 12.5V19a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6.5" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg>
           <span id="shareLabel">Compartir</span>
         </button>
+        <button class="ghost" id="homeBtn" type="button">Ir a inicio</button>
         <p class="panel-foot">elpato.wtf · Tap, Fly &amp; Repeat</p>
       </div>
     </div>
@@ -904,6 +905,7 @@
   var restartBtn = document.getElementById('restartBtn');
   var shareBtn = document.getElementById('shareBtn');
   var shareLabel = document.getElementById('shareLabel');
+  var homeBtn = document.getElementById('homeBtn');
   var settingsScreen = document.getElementById('settingsScreen');
   var soundToggle = document.getElementById('soundToggle');
   var soundStateEl = document.getElementById('soundState');
@@ -1020,6 +1022,17 @@
     settingsScreen.classList.add('hidden');
     flap();
   }
+  function goHome(){
+    reset();
+    setState('ready');
+    overScreen.classList.add('hidden');
+    pauseScreen.classList.add('hidden');
+    settingsScreen.classList.add('hidden');
+    rankingScreen.classList.add('hidden');
+    nickScreen.classList.add('hidden');
+    startScreen.classList.remove('hidden');
+    updateHud();
+  }
   function pauseGame(){
     if(state !== 'playing') return;
     setState('paused');
@@ -1051,6 +1064,7 @@
     newBestEl.classList.toggle('hidden', !isNew);
     updateHud();
     sendScore();
+    prepareShareImage(isNew);
     setTimeout(function(){ overScreen.classList.remove('hidden'); }, 350);
   }
 
@@ -1451,7 +1465,7 @@
     else if(state === 'playing'){ flap(); }
   }
   function onUi(e){
-    var btns = [againBtn, shareBtn, resumeBtn, restartBtn, pauseBtn, gearBtn, soundToggle, settingsCloseBtn, pauseSoundBtn, privacyLink, privacyBackBtn, termsLink, termsBackBtn, aboutLink, adBanner, nickBtn, rankBtn, rankCloseBtn, nickSaveBtn, nickRandomBtn, nickCancelBtn, nickInput];
+    var btns = [againBtn, shareBtn, homeBtn, resumeBtn, restartBtn, pauseBtn, gearBtn, soundToggle, settingsCloseBtn, pauseSoundBtn, privacyLink, privacyBackBtn, termsLink, termsBackBtn, aboutLink, adBanner, nickBtn, rankBtn, rankCloseBtn, nickSaveBtn, nickRandomBtn, nickCancelBtn, nickInput];
     for(var i = 0; i < btns.length; i++){
       if(btns[i] && (e.target === btns[i] || btns[i].contains(e.target))) return true;
     }
@@ -1515,20 +1529,201 @@
     audio();
     startGame();
   });
-  shareBtn.addEventListener('click', function(e){
+  homeBtn.addEventListener('click', function(e){
     e.stopPropagation();
-    var text = 'Mira mi récord de ' + best + ' en elpato.wtf';
-    if(navigator.share){
-      try{
-        var p = navigator.share({ title: 'El Pato WTF', text: text });
-        if(p && p.catch) p.catch(function(){});
-      }catch(err){}
-    } else if(navigator.clipboard && navigator.clipboard.writeText){
+    audio();
+    goHome();
+  });
+  homeBtn.addEventListener('pointerdown', function(e){ e.stopPropagation(); });
+
+  /* ---------- Compartir: imagen del resultado + texto ----------
+     Al perder se genera un PNG (1080x1350) con la captura del resultado
+     —puntos, récord, apodo, la cabecita y elpato.wtf— y se guarda como
+     File listo. Así, al tocar Compartir, navigator.share se llama de
+     inmediato dentro del gesto del usuario (Safari/WKWebView lo exige)
+     con { title, text, files: [imagen] }. Si el dispositivo no acepta
+     archivos, se comparte solo el texto; y si no hay share, se copia. */
+  var shareFile = null;
+  function shareRoundRect(g, x, y, w, h, r){
+    g.beginPath();
+    g.moveTo(x + r, y);
+    g.lineTo(x + w - r, y); g.arcTo(x + w, y, x + w, y + r, r);
+    g.lineTo(x + w, y + h - r); g.arcTo(x + w, y + h, x + w - r, y + h, r);
+    g.lineTo(x + r, y + h); g.arcTo(x, y + h, x, y + h - r, r);
+    g.lineTo(x, y + r); g.arcTo(x, y, x + r, y, r);
+    g.closePath();
+  }
+  function drawShareMap(g, map, ox, oy, u){
+    for(var ry = 0; ry < map.length; ry++){
+      var row = map[ry];
+      for(var cx = 0; cx < row.length; cx++){
+        var ch = row.charAt(cx);
+        if(ch === '.' || ch === ' ') continue;
+        var c = PAL[ch];
+        if(!c) continue;
+        g.fillStyle = c;
+        g.fillRect(ox + cx * u, oy + ry * u, u + 0.6, u + 0.6);
+      }
+    }
+  }
+  function buildShareCanvas(isNew){
+    var c = document.createElement('canvas');
+    c.width = 1080; c.height = 1350;
+    var g = c.getContext('2d');
+    if(!g) return null;
+    g.imageSmoothingEnabled = false;
+    // Cielo, sol y nubes pixel (mismos colores del juego)
+    var sky = g.createLinearGradient(0, 0, 0, 1350);
+    sky.addColorStop(0, '#0099e8');
+    sky.addColorStop(0.55, '#3fc1f7');
+    sky.addColorStop(1, '#8fe0ff');
+    g.fillStyle = sky;
+    g.fillRect(0, 0, 1080, 1350);
+    function cloud(x, y, u){
+      g.fillStyle = '#ffffff';
+      g.fillRect(x, y + u, u * 5, u);
+      g.fillRect(x + u, y, u * 3, u);
+      g.fillRect(x + u * 0.5, y + u * 0.5, u * 4, u);
+      g.fillStyle = '#bfe6f5';
+      g.fillRect(x, y + u * 1.7, u * 5, u * 0.3);
+    }
+    cloud(60, 90, 26); cloud(790, 70, 22); cloud(120, 430, 18); cloud(830, 400, 20);
+    function sun(cx, cy, r, color, step){
+      g.fillStyle = color;
+      for(var y = -r; y < r; y += step){
+        var half = Math.sqrt(Math.max(0, r * r - (y + step / 2) * (y + step / 2)));
+        half = Math.round(half / step) * step;
+        g.fillRect(Math.round(cx - half), Math.round(cy + y), half * 2, step);
+      }
+    }
+    sun(540, 360, 150, '#ffe066', 12);
+    sun(540, 360, 112, '#ffec9e', 12);
+    // Suelo pixel
+    g.fillStyle = '#a85b18'; g.fillRect(0, 1240, 1080, 110);
+    g.fillStyle = '#35c53f'; g.fillRect(0, 1240, 1080, 34);
+    g.fillStyle = '#7ce95a'; g.fillRect(0, 1240, 1080, 12);
+    g.fillStyle = '#14632a'; g.fillRect(0, 1286, 1080, 8);
+    // Título
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.font = '64px "Press Start 2P", monospace';
+    g.fillStyle = '#0a2432';
+    g.fillText('EL PATO WTF', 546, 156);
+    g.fillStyle = '#ffffff';
+    g.fillText('EL PATO WTF', 540, 150);
+    // Cabecita sobre el sol (mismos mapas del juego, en grande)
+    var u = 12;
+    var ox = 540 - 10.5 * u, oy = 360 - 7.5 * u;
+    drawShareMap(g, HEAD_MAP, ox, oy, u);
+    drawShareMap(g, WING_A, ox + 1 * u, oy + 11 * u, u);
+    g.fillStyle = PAL.B;
+    g.fillRect(ox + 3 * u, oy + 9 * u, 2 * u, u);
+    drawShareMap(g, GLASSES_MAP, ox + 5 * u, oy + 8 * u, u);
+    drawShareMap(g, BEAK_TOP_MAP, ox + 13 * u, oy + 9 * u, u);
+    drawShareMap(g, BEAK_BOT_MAP, ox + 13 * u, oy + 12 * u, u);
+    // Panel del resultado (como el de fin de juego)
+    g.fillStyle = 'rgba(7,30,44,.55)';
+    shareRoundRect(g, 110, 552, 860, 620, 40); g.fill();
+    g.fillStyle = '#0a3550';
+    shareRoundRect(g, 110, 530, 860, 620, 40); g.fill();
+    g.lineWidth = 10;
+    g.strokeStyle = '#8fd8f2';
+    shareRoundRect(g, 110, 530, 860, 620, 40); g.stroke();
+    g.font = '42px "Press Start 2P", monospace';
+    g.fillStyle = '#e63946';
+    g.fillText('¡FIN DEL VUELO!', 540, 612);
+    g.font = '900 34px "Nunito", sans-serif';
+    g.fillStyle = '#9fd4e8';
+    g.fillText('P U N T O S', 540, 676);
+    g.font = '150px "Press Start 2P", monospace';
+    g.fillStyle = 'rgba(7,30,44,.65)';
+    g.fillText(String(score), 548, 798);
+    g.fillStyle = '#ffc61a';
+    g.fillText(String(score), 540, 790);
+    var rowY = 946;
+    if(isNew){
+      g.font = '900 36px "Nunito", sans-serif';
+      var label = '¡Nuevo récord!';
+      var bw = g.measureText(label).width + 64;
+      g.fillStyle = '#ffc61a';
+      shareRoundRect(g, 540 - bw / 2, 862, bw, 62, 31); g.fill();
+      g.lineWidth = 6; g.strokeStyle = '#0a2432';
+      shareRoundRect(g, 540 - bw / 2, 862, bw, 62, 31); g.stroke();
+      g.fillStyle = '#0a2432';
+      g.fillText(label, 540, 895);
+      rowY = 992;
+    }
+    g.font = '800 42px "Nunito", sans-serif';
+    g.textAlign = 'left';
+    g.fillStyle = '#eaf7ff';
+    g.fillText('Tu récord', 190, rowY);
+    g.textAlign = 'right';
+    g.font = '800 56px "Baloo 2", sans-serif';
+    g.fillStyle = '#ffc61a';
+    g.fillText(String(best), 890, rowY);
+    if(nick){
+      g.textAlign = 'center';
+      g.font = '800 36px "Nunito", sans-serif';
+      g.fillStyle = '#9fd4e8';
+      g.fillText(nick, 540, rowY + 72);
+    }
+    // Pie
+    g.textAlign = 'center';
+    g.font = '900 42px "Nunito", sans-serif';
+    g.fillStyle = '#0a2432';
+    g.fillText('elpato.wtf · Tap, Fly & Repeat', 544, 1204);
+    g.fillStyle = '#ffffff';
+    g.fillText('elpato.wtf · Tap, Fly & Repeat', 540, 1200);
+    return c;
+  }
+  function prepareShareImage(isNew){
+    shareFile = null;
+    try{
+      var c = buildShareCanvas(isNew);
+      if(!c || !c.toBlob) return;
+      c.toBlob(function(blob){
+        if(!blob) return;
+        try{
+          shareFile = new File([blob], 'el-pato-wtf-resultado.png', { type: 'image/png' });
+        }catch(err){ shareFile = null; }
+      }, 'image/png');
+    }catch(err){ shareFile = null; }
+  }
+  function copyShareText(text){
+    if(navigator.clipboard && navigator.clipboard.writeText){
       navigator.clipboard.writeText(text).then(function(){
         shareLabel.textContent = '¡Copiado!';
         setTimeout(function(){ shareLabel.textContent = 'Compartir'; }, 1800);
       }).catch(function(){});
     }
+  }
+  function shareTextOnly(text){
+    if(navigator.share){
+      try{
+        var p = navigator.share({ title: 'El Pato WTF', text: text });
+        if(p && p.catch) p.catch(function(err){
+          if(!err || err.name !== 'AbortError') copyShareText(text);
+        });
+      }catch(err){ copyShareText(text); }
+    } else {
+      copyShareText(text);
+    }
+  }
+  shareBtn.addEventListener('click', function(e){
+    e.stopPropagation();
+    var text = 'Hice ' + score + ' puntos en El Pato WTF (mi récord: ' + best + '). ¿Puedes superarlo? elpato.wtf';
+    // Con imagen: el payload lleva el PNG del resultado además del texto.
+    if(shareFile && navigator.share && navigator.canShare &&
+       navigator.canShare({ files: [shareFile] })){
+      try{
+        var p = navigator.share({ title: 'El Pato WTF', text: text, files: [shareFile] });
+        if(p && p.catch) p.catch(function(err){
+          if(!err || err.name !== 'AbortError') shareTextOnly(text);
+        });
+        return;
+      }catch(err){ /* sigue al respaldo de solo texto */ }
+    }
+    shareTextOnly(text);
   });
   /* ---------- Ajustes de sonido ---------- */
   function speakerIcon(){
@@ -1707,7 +1902,10 @@
     playerId = 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 6);
     try{ localStorage.setItem(PLAYER_KEY, playerId); }catch(e){}
   }
-  var RANK_API = '/api/ranking';
+  /* URL absoluta: en la web funciona igual y dentro de la app
+     (Capacitor, capacitor://localhost) una ruta relativa apuntaría
+     adentro del teléfono y el ranking global nunca cargaría. */
+  var RANK_API = 'https://www.elpato.wtf/api/ranking';
   function rankFetch(options){
     var opts = options || {};
     var ctrl = ('AbortController' in window) ? new AbortController() : null;

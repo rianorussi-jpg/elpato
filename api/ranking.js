@@ -39,7 +39,18 @@ async function fetchTop20(cfg) {
 }
 
 module.exports = async function handler(req, res) {
+  // CORS: la app instalada (Capacitor, origen capacitor://localhost) pide
+  // el ranking a https://www.elpato.wtf/api/ranking desde otro origen;
+  // sin estos headers el navegador/WebView bloquea la respuesta y solo se
+  // veía el récord local. No hay credenciales: solo apodo y puntaje.
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
   res.setHeader('Cache-Control', 'no-store');
+
+  if (req.method === 'OPTIONS') {
+    return res.status(204).end();
+  }
 
   const cfg = supabaseConfig();
   if (!cfg) {
@@ -93,6 +104,6 @@ module.exports = async function handler(req, res) {
     }
   }
 
-  res.setHeader('Allow', 'GET, POST');
+  res.setHeader('Allow', 'GET, POST, OPTIONS');
   return res.status(405).json({ error: 'Método no permitido.' });
 };
