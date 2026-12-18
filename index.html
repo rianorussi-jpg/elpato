@@ -145,7 +145,6 @@
   #game{
     display:block; width:100%; flex:1 1 auto; min-height:0;
     cursor:pointer;
-    image-rendering:pixelated;
   }
 
   /* ---------- HUD (durante el juego) ---------- */
@@ -296,7 +295,6 @@
     flex:none; flex-shrink:0;
     aspect-ratio:176 / 132;
     max-width:none;
-    image-rendering:pixelated;
     animation:heroBob 2.2s ease-in-out infinite;
   }
   @keyframes heroBob{ 0%,100%{ transform:translateY(0);} 50%{ transform:translateY(-5px);} }
@@ -697,7 +695,7 @@
         <svg class="burst right" viewBox="0 0 30 30" aria-hidden="true"><g fill="#ffc61a"><rect x="2" y="13" width="11" height="4"/><rect x="6" y="4" width="10" height="4" transform="rotate(38 11 6)"/><rect x="6" y="22" width="10" height="4" transform="rotate(-38 11 24)"/></g></svg>
       </h1>
 
-      <div class="hero-space" aria-hidden="true"><canvas id="heroDuck" width="176" height="132"></canvas></div>
+      <div class="hero-space" aria-hidden="true"><canvas id="heroDuck" width="352" height="264"></canvas></div>
 
       <div class="meaning-pill">WTF = <b>Want to Fly?</b></div>
       <p class="slogan-line">Tap, Fly &amp; Repeat.</p>
@@ -966,7 +964,7 @@
     canvas.width = Math.round(W * DPR);
     canvas.height = Math.round(H * DPR);
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    ctx.imageSmoothingEnabled = false;
+    ctx.imageSmoothingEnabled = true;
     groundH = Math.max(56, Math.round(H * 0.11));
   }
   window.addEventListener('resize', resize);
@@ -1190,26 +1188,6 @@
       ctx.fillRect(Math.round(cx - half), Math.round(cy + y), half * 2, step);
     }
   }
-  var PAL = {
-    K:'#101c26', W:'#ffffff', S:'#c9e6ee',
-    R:'#ee2f36', D:'#9e1b23', L:'#ff8a70',
-    O:'#ffa01f', o:'#ef8a0c',
-    B:'#14181d', H:'#eaf7ff'
-  };
-  function drawMap(map, ox, oy, u){
-    for(var ry = 0; ry < map.length; ry++){
-      var row = map[ry];
-      for(var cx = 0; cx < row.length; cx++){
-        var ch = row.charAt(cx);
-        if(ch === '.' || ch === ' ') continue;
-        var c = PAL[ch];
-        if(!c) continue;
-        ctx.fillStyle = c;
-        ctx.fillRect(ox + cx * u, oy + ry * u, u + 0.6, u + 0.6);
-      }
-    }
-  }
-
   /* ---------- Scene ---------- */
   function drawSky(){
     var g = ctx.createLinearGradient(0, 0, 0, H);
@@ -1405,59 +1383,263 @@
     if(beaconOn){ block(cx - 3, armY + armH / 2 - 3, 3, 3, '#ffd7d9'); }
   }
 
-  /* ---------- El patito pixel art (solo la cabecita, tamaño actual) ---------- */
-  var HEAD_MAP = [
-    ".....KKKKKK.....",
-    "...KKRRRRRRKK...",
-    "..KRRLRRRRRRRK..",
-    "..KRRRRRRRRRRK..",
-    ".KRRRRRRRRRRRRK.",
-    ".KKDDDDDDDDDDKK.",
-    "KDDDKWWWWWWWWWWK",
-    "KDDKWWWWWWWWWWWK",
-    ".KKWWWWWWWWWWWWK",
-    "..KWWWWWWWWWWWWK",
-    "..KWWWWWWWWWWWWK",
-    "..KWWWWWWWWWWWWK",
-    "..KWWWWWWWWSSSWK",
-    "...KWWWWWSSSSK..",
-    "....KKKKKKKK...."
-  ];
-  var GLASSES_MAP = [
-    "BBBBBBBBB",
-    "BHBBHBHBB",
-    "BBBBBBBBB"
-  ];
-  var BEAK_TOP_MAP = [
-    "KKKKKKK.",
-    "OOOOOOOK",
-    ".OOOOoK."
-  ];
-  var BEAK_BOT_MAP = [
-    "OOOOOoK.",
-    ".oOOOK.."
-  ];
-  var WING_A = [
-    "..KKKK..",
-    ".KWWWWK.",
-    "KWWWWSSK",
-    "KWWSSK...",
-    ".KKK....."
-  ];
-  var WING_B = [
-    ".KKK.....",
-    "KWWWK....",
-    "KWWWWSSK.",
-    ".KWWSSK..",
-    "..KKKK..."
-  ];
+  /* ---------- El patito redondito (vectorial, sin pixelar) ----------
+     Cabecita blanca y suave con gorra roja hacia atrás y hélice de
+     adorno: gira sola, pero no da sustentación; igual hay que tocar
+     para volar. Se dibuja con curvas en el juego, la pantalla
+     inicial y la imagen para compartir. */
+  var reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  function propellerAngle(){
+    return reduceMotion ? -0.35 : performance.now() * 0.018;
+  }
+  function roundedRectPath(g, x, y, w, h, r){
+    g.beginPath();
+    g.moveTo(x + r, y);
+    g.lineTo(x + w - r, y); g.arcTo(x + w, y, x + w, y + r, r);
+    g.lineTo(x + w, y + h - r); g.arcTo(x + w, y + h, x + w - r, y + h, r);
+    g.lineTo(x + r, y + h); g.arcTo(x, y + h, x, y + h - r, r);
+    g.lineTo(x, y + r); g.arcTo(x, y, x + r, y, r);
+    g.closePath();
+  }
+  /* Dibuja el pato centrado en el origen del contexto g (el llamador
+     traslada, rota y escala). opts: propellerAngle, wingLift y
+     beakOpen de 0 a 1, dead para las X en los lentes. */
+  function drawRoundDuck(g, opts){
+    opts = opts || {};
+    var angle = typeof opts.propellerAngle === 'number' ? opts.propellerAngle : propellerAngle();
+    var wingLift = Math.max(0, Math.min(1, opts.wingLift || 0));
+    var beakOpen = Math.max(0, Math.min(1, opts.beakOpen || 0));
+    var dead = !!opts.dead;
+    var ink = '#101c26';
+    g.save();
+    g.lineJoin = 'round';
+    g.lineCap = 'round';
 
-  function drawX(gx, gy, ox, oy, u, color){
-    var pts = [[0,0],[1,1],[2,2],[2,0],[0,2]];
-    ctx.fillStyle = color;
-    for(var i = 0; i < pts.length; i++){
-      ctx.fillRect(ox + (gx + pts[i][0]) * u, oy + (gy + pts[i][1]) * u, u + 0.6, u + 0.6);
+    // Visera de la gorra hacia atrás, detrás de la cabecita
+    g.save();
+    g.translate(-16, -8);
+    g.rotate(0.10);
+    g.beginPath();
+    g.ellipse(-6, 0, 10, 4.3, 0, 0, Math.PI * 2);
+    g.fillStyle = '#c81f2a';
+    g.fill();
+    g.lineWidth = 2.4;
+    g.strokeStyle = ink;
+    g.stroke();
+    g.restore();
+
+    // Cabecita redonda y suave
+    function headPath(){
+      g.beginPath();
+      g.moveTo(-15, -10);
+      g.bezierCurveTo(-10, -17, 8, -18, 15, -11);
+      g.bezierCurveTo(21, -5, 20, 7, 14, 13);
+      g.bezierCurveTo(7, 20, -8, 20, -15, 13);
+      g.bezierCurveTo(-21, 7, -20, -4, -15, -10);
+      g.closePath();
     }
+    headPath();
+    g.fillStyle = '#ffffff';
+    g.fill();
+    g.save();
+    headPath();
+    g.clip();
+    g.beginPath();
+    g.ellipse(10, 16, 15, 9, 0, 0, Math.PI * 2);
+    g.fillStyle = 'rgba(201,230,238,.75)';
+    g.fill();
+    g.beginPath();
+    g.ellipse(8, 10, 5, 3, -0.2, 0, Math.PI * 2);
+    g.fillStyle = 'rgba(255,138,112,.28)';
+    g.fill();
+    g.restore();
+    headPath();
+    g.lineWidth = 2.6;
+    g.strokeStyle = ink;
+    g.stroke();
+
+    // Alita redondeada (se levanta al picarle)
+    g.save();
+    g.translate(-10, 10);
+    g.rotate(-0.18 - wingLift * 0.62 + (dead ? 0.35 : 0));
+    g.beginPath();
+    g.moveTo(-8, 1);
+    g.bezierCurveTo(-5, -5, 4, -6, 8, -2);
+    g.bezierCurveTo(9, 2, 4, 6, -2, 6);
+    g.bezierCurveTo(-6, 6, -9, 4, -8, 1);
+    g.closePath();
+    g.fillStyle = '#f7fcff';
+    g.fill();
+    g.lineWidth = 2.3;
+    g.strokeStyle = ink;
+    g.stroke();
+    g.beginPath();
+    g.moveTo(-4, 2);
+    g.quadraticCurveTo(1, -1, 5, 0);
+    g.lineWidth = 1.7;
+    g.strokeStyle = '#b9d9e6';
+    g.stroke();
+    g.restore();
+
+    // Gorra roja
+    var capGrad = g.createLinearGradient(0, -19, 0, -4);
+    capGrad.addColorStop(0, '#ff4750');
+    capGrad.addColorStop(0.55, '#ee2f36');
+    capGrad.addColorStop(1, '#c81f2a');
+    g.beginPath();
+    g.moveTo(-17, -7);
+    g.bezierCurveTo(-15, -15, -7, -19, 1, -18.5);
+    g.bezierCurveTo(10, -18, 16, -13, 17, -6);
+    g.bezierCurveTo(8, -9, -8, -9.5, -17, -7);
+    g.closePath();
+    g.fillStyle = capGrad;
+    g.fill();
+    g.lineWidth = 2.5;
+    g.strokeStyle = ink;
+    g.stroke();
+    // banda de la gorra
+    g.beginPath();
+    g.moveTo(-17, -7);
+    g.bezierCurveTo(-8, -9.5, 8, -9, 17, -6);
+    g.bezierCurveTo(16, -3.5, 8, -5.5, -2, -5.8);
+    g.bezierCurveTo(-10, -6, -16, -5, -17, -7);
+    g.closePath();
+    g.fillStyle = '#9e1b23';
+    g.fill();
+    // costuras y brillo
+    g.lineWidth = 1.6;
+    g.strokeStyle = 'rgba(125,22,32,.65)';
+    g.beginPath();
+    g.moveTo(-1, -18);
+    g.quadraticCurveTo(-8, -13, -12, -8);
+    g.moveTo(-1, -18);
+    g.quadraticCurveTo(6, -13, 10, -7.5);
+    g.stroke();
+    g.beginPath();
+    g.ellipse(-8, -14.5, 4.5, 1.8, -0.5, 0, Math.PI * 2);
+    g.fillStyle = 'rgba(255,255,255,.35)';
+    g.fill();
+
+    // Hélice de adorno sobre la gorra (gira sola; no vuela por ella)
+    var hubX = -1, hubY = -25;
+    g.beginPath();
+    g.moveTo(hubX, -17.5);
+    g.lineTo(hubX, hubY);
+    g.lineWidth = 3;
+    g.strokeStyle = ink;
+    g.stroke();
+    if(!reduceMotion){
+      g.beginPath();
+      g.ellipse(hubX, hubY, 20, 4.6, 0, 0, Math.PI * 2);
+      g.lineWidth = 1.6;
+      g.strokeStyle = 'rgba(255,255,255,.45)';
+      g.stroke();
+    }
+    var dx = Math.cos(angle), dy = Math.sin(angle) * 0.30;
+    for(var sgn = -1; sgn <= 1; sgn += 2){
+      var sx = hubX + sgn * dx * 3, sy = hubY + sgn * dy * 3;
+      var tx = hubX + sgn * dx * 15, ty = hubY + sgn * dy * 15;
+      var ex = hubX + sgn * dx * 19, ey = hubY + sgn * dy * 19;
+      g.beginPath();
+      g.moveTo(sx, sy); g.lineTo(ex, ey);
+      g.lineWidth = 8.6;
+      g.strokeStyle = ink;
+      g.stroke();
+      g.beginPath();
+      g.moveTo(sx, sy); g.lineTo(tx, ty);
+      g.lineWidth = 5.8;
+      g.strokeStyle = '#ffc61a';
+      g.stroke();
+      g.beginPath();
+      g.moveTo(tx, ty); g.lineTo(ex, ey);
+      g.lineWidth = 5.8;
+      g.strokeStyle = '#ee2f36';
+      g.stroke();
+    }
+    g.beginPath();
+    g.arc(hubX, hubY, 3.6, 0, Math.PI * 2);
+    g.fillStyle = '#ffa01f';
+    g.fill();
+    g.lineWidth = 2.2;
+    g.strokeStyle = ink;
+    g.stroke();
+
+    // Lentes redondeados (con X al caer)
+    g.beginPath();
+    g.moveTo(-18, 0);
+    g.lineTo(-8, 0);
+    g.lineWidth = 3;
+    g.strokeStyle = ink;
+    g.stroke();
+    roundedRectPath(g, -8, -3, 12, 10, 4);
+    g.fillStyle = '#14181d';
+    g.fill();
+    g.lineWidth = 2.2;
+    g.strokeStyle = ink;
+    g.stroke();
+    roundedRectPath(g, 6, -3, 13, 10, 4);
+    g.fillStyle = '#14181d';
+    g.fill();
+    g.stroke();
+    g.beginPath();
+    g.moveTo(4, 0);
+    g.lineTo(6, 0);
+    g.lineWidth = 2.6;
+    g.stroke();
+    if(dead){
+      g.lineWidth = 2;
+      g.strokeStyle = '#eaf7ff';
+      g.beginPath();
+      g.moveTo(-5, -0.5); g.lineTo(1, 4.5);
+      g.moveTo(1, -0.5); g.lineTo(-5, 4.5);
+      g.moveTo(9, -0.5); g.lineTo(15, 4.5);
+      g.moveTo(15, -0.5); g.lineTo(9, 4.5);
+      g.stroke();
+    } else {
+      g.lineWidth = 2;
+      g.strokeStyle = 'rgba(234,247,255,.85)';
+      g.beginPath();
+      g.moveTo(-5.5, 4.5); g.lineTo(-1.5, -0.5);
+      g.moveTo(9, 4.5); g.lineTo(13, -0.5);
+      g.stroke();
+    }
+
+    // Pico naranja redondeado (se abre al aletear)
+    g.save();
+    g.translate(14, 10);
+    g.rotate(beakOpen * 0.16);
+    g.translate(0, beakOpen * 2.5);
+    g.beginPath();
+    g.moveTo(0, 0);
+    g.bezierCurveTo(6, -0.5, 12, 0.5, 11, 3.5);
+    g.bezierCurveTo(8, 7, 1, 6, -1, 2.5);
+    g.closePath();
+    g.fillStyle = '#ef8a0c';
+    g.fill();
+    g.lineWidth = 2.3;
+    g.strokeStyle = ink;
+    g.stroke();
+    g.restore();
+    var beakGrad = g.createLinearGradient(0, 1, 0, 11);
+    beakGrad.addColorStop(0, '#ffb340');
+    beakGrad.addColorStop(1, '#ffa01f');
+    g.beginPath();
+    g.moveTo(13, 4);
+    g.bezierCurveTo(19, 0.5, 27, 1.5, 29.5, 5);
+    g.bezierCurveTo(27, 9.5, 19, 11, 14.5, 9);
+    g.bezierCurveTo(12.5, 7.5, 12, 5.5, 13, 4);
+    g.closePath();
+    g.fillStyle = beakGrad;
+    g.fill();
+    g.lineWidth = 2.4;
+    g.strokeStyle = ink;
+    g.stroke();
+    g.beginPath();
+    g.arc(21, 4.6, 1.1, 0, Math.PI * 2);
+    g.fillStyle = 'rgba(125,63,14,.7)';
+    g.fill();
+
+    g.restore();
   }
 
   function drawDuck(){
@@ -1473,41 +1655,30 @@
     ctx.save();
     ctx.translate(duck.x, duck.y);
 
-    // estelas pixel de velocidad (las tres bien pegadas a la cabecita)
+    // estelas suaves de velocidad, pegadas a la cabecita
     if(state === 'playing'){
-      var wob = Math.round(Math.sin(frame * 0.5) * 1.5);
+      var wob = Math.sin(frame * 0.5) * 1.5;
       var len = 14 + flapA * 12;
-      block(-24 - len, -9 + wob, len, 4, '#ffffff');
-      block(-24 - len * 0.8, -1 - wob, len * 0.8, 4, '#bfefff');
-      block(-24 - len * 0.6, 8 + wob, len * 0.6, 4, '#ffffff');
+      ctx.lineCap = 'round';
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.moveTo(-29 - len, -9 + wob); ctx.lineTo(-29, -9 + wob);
+      ctx.moveTo(-29 - len * 0.6, 8 + wob); ctx.lineTo(-29, 8 + wob);
+      ctx.stroke();
+      ctx.strokeStyle = '#bfefff';
+      ctx.beginPath();
+      ctx.moveTo(-29 - len * 0.8, -1 - wob); ctx.lineTo(-29, -1 - wob);
+      ctx.stroke();
     }
 
     ctx.rotate(rot);
-    var u = 2.7;
-    var ox = -8 * u, oy = -7.5 * u;
-
-    // cabeza con gorra roja
-    drawMap(HEAD_MAP, ox, oy, u);
-
-    // alita pixel encima de la cabeza, abajo de los ojitos
-    // (dos cuadros de animación)
-    var wingMap = dead ? WING_B : ((Math.floor(frame / 4) % 2 === 0) ? WING_A : WING_B);
-    if(!dead && duck.wing > 0.4) wingMap = WING_B;
-    drawMap(wingMap, ox + 1 * u, oy + 11 * u, u);
-
-    // lentes de pixel (con X al caer)
-    block(ox + 3 * u, oy + 9 * u, 2 * u, u, PAL.B); // correa del lente
-    drawMap(GLASSES_MAP, ox + 5 * u, oy + 8 * u, u);
-    if(dead){
-      drawX(5.6, 8, ox, oy, u, '#eaf7ff');
-      drawX(9.6, 8, ox, oy, u, '#eaf7ff');
-    }
-
-    // pico naranja pixel (se abre al aletear)
-    var open = dead ? 1 : Math.round(flapA * 1.5);
-    drawMap(BEAK_TOP_MAP, ox + 13 * u, oy + 9 * u, u);
-    drawMap(BEAK_BOT_MAP, ox + 13 * u, oy + (12 + open) * u, u);
-
+    var idleWing = 0.35 + Math.sin(frame * 0.28) * 0.18;
+    drawRoundDuck(ctx, {
+      wingLift: dead ? 0 : Math.max(flapA, idleWing),
+      beakOpen: dead ? 0.65 : flapA,
+      dead: dead
+    });
     ctx.restore();
   }
 
@@ -1526,18 +1697,18 @@
   }
 
   /* ---------- Cabecita héroe de la pantalla de inicio ----------
-     Mismos mapas y mismo tamaño de pixel (u = 2.7) que el pato del juego,
-     centrada y completa sobre el sol, dentro del espacio héroe. */
+     El mismo pato redondito del juego, sobre su sol, dentro del
+     espacio héroe. El lienzo va al doble de resolución (352x264
+     para 176x132 en pantalla) y se redibuja en cada cuadro para
+     que la hélice gire. */
+  var heroCanvas = document.getElementById('heroDuck');
+  var heroCtx = heroCanvas ? heroCanvas.getContext('2d') : null;
   function drawHero(){
-    var hc = document.getElementById('heroDuck');
-    if(!hc) return;
-    var h = hc.getContext('2d');
-    if(!h) return;
-    h.imageSmoothingEnabled = false;
-    function hblock(x, y, w, hh, color){
-      h.fillStyle = color;
-      h.fillRect(Math.round(x), Math.round(y), Math.ceil(w), Math.ceil(hh));
-    }
+    if(!heroCtx) return;
+    var h = heroCtx;
+    h.setTransform(2, 0, 0, 2, 0, 0);
+    h.clearRect(0, 0, 176, 132);
+    h.imageSmoothingEnabled = true;
     function hcircle(cx, cy, r, color, step){
       h.fillStyle = color;
       for(var y = -r; y < r; y += step){
@@ -1546,33 +1717,19 @@
         h.fillRect(Math.round(cx - half), Math.round(cy + y), half * 2, step);
       }
     }
-    function hmap(map, ox, oy, u){
-      for(var ry = 0; ry < map.length; ry++){
-        var row = map[ry];
-        for(var cx2 = 0; cx2 < row.length; cx2++){
-          var ch = row.charAt(cx2);
-          if(ch === '.' || ch === ' ') continue;
-          var c = PAL[ch];
-          if(!c) continue;
-          h.fillStyle = c;
-          h.fillRect(ox + cx2 * u, oy + ry * u, u + 0.6, u + 0.6);
-        }
-      }
-    }
     var cx = 88, cy = 66;
     // sol pixel completo detrás de la cabecita
     hcircle(cx, cy, 56, '#ffe066', 6);
     hcircle(cx, cy, 42, '#ffec9e', 6);
-    // cabecita: mismo tamaño y piezas que drawDuck en reposo
-    var u = 2.7;
-    var ox = cx - 8 * u, oy = cy - 7.5 * u;
-    hmap(HEAD_MAP, ox, oy, u);
-    // alita encima de la cabeza, abajo de los ojitos (igual que en el juego)
-    hmap(WING_A, ox + 1 * u, oy + 11 * u, u);
-    hblock(ox + 3 * u, oy + 9 * u, 2 * u, u, PAL.B);
-    hmap(GLASSES_MAP, ox + 5 * u, oy + 8 * u, u);
-    hmap(BEAK_TOP_MAP, ox + 13 * u, oy + 9 * u, u);
-    hmap(BEAK_BOT_MAP, ox + 13 * u, oy + 12 * u, u);
+    h.save();
+    h.translate(cx, cy + 5);
+    h.rotate(Math.sin(frame * 0.06) * 0.04);
+    h.scale(1.22, 1.22);
+    drawRoundDuck(h, {
+      wingLift: 0.38 + Math.sin(frame * 0.10) * 0.16,
+      beakOpen: 0.12
+    });
+    h.restore();
   }
   drawHero();
 
@@ -1584,6 +1741,7 @@
     last = ts;
     update(dt);
     draw();
+    if(state === 'ready'){ drawHero(); }
     requestAnimationFrame(loop);
   }
 
@@ -1689,25 +1847,12 @@
     g.lineTo(x, y + r); g.arcTo(x, y, x + r, y, r);
     g.closePath();
   }
-  function drawShareMap(g, map, ox, oy, u){
-    for(var ry = 0; ry < map.length; ry++){
-      var row = map[ry];
-      for(var cx = 0; cx < row.length; cx++){
-        var ch = row.charAt(cx);
-        if(ch === '.' || ch === ' ') continue;
-        var c = PAL[ch];
-        if(!c) continue;
-        g.fillStyle = c;
-        g.fillRect(ox + cx * u, oy + ry * u, u + 0.6, u + 0.6);
-      }
-    }
-  }
   function buildShareCanvas(isNew){
     var c = document.createElement('canvas');
     c.width = 1080; c.height = 1350;
     var g = c.getContext('2d');
     if(!g) return null;
-    g.imageSmoothingEnabled = false;
+    g.imageSmoothingEnabled = true;
     // Cielo, sol y nubes pixel (mismos colores del juego)
     var sky = g.createLinearGradient(0, 0, 0, 1350);
     sky.addColorStop(0, '#0099e8');
@@ -1747,16 +1892,12 @@
     g.fillText('EL PATO WTF', 546, 156);
     g.fillStyle = '#ffffff';
     g.fillText('EL PATO WTF', 540, 150);
-    // Cabecita sobre el sol (mismos mapas del juego, en grande)
-    var u = 12;
-    var ox = 540 - 10.5 * u, oy = 360 - 7.5 * u;
-    drawShareMap(g, HEAD_MAP, ox, oy, u);
-    drawShareMap(g, WING_A, ox + 1 * u, oy + 11 * u, u);
-    g.fillStyle = PAL.B;
-    g.fillRect(ox + 3 * u, oy + 9 * u, 2 * u, u);
-    drawShareMap(g, GLASSES_MAP, ox + 5 * u, oy + 8 * u, u);
-    drawShareMap(g, BEAK_TOP_MAP, ox + 13 * u, oy + 9 * u, u);
-    drawShareMap(g, BEAK_BOT_MAP, ox + 13 * u, oy + 12 * u, u);
+    // Cabecita redondita sobre el sol (el mismo pato del juego, en grande)
+    g.save();
+    g.translate(540, 360);
+    g.scale(4.35, 4.35);
+    drawRoundDuck(g, { propellerAngle: -0.35, wingLift: 0.35, beakOpen: 0.15 });
+    g.restore();
     // Panel del resultado (como el de fin de juego)
     g.fillStyle = 'rgba(7,30,44,.55)';
     shareRoundRect(g, 110, 552, 860, 620, 40); g.fill();
