@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
 <meta name="color-scheme" content="light" />
 <link rel="icon" href="data:," />
-<meta name="description" content="El Pato WTF (Want to Fly?) — el juego de elpato.wtf. Tap, Fly & Repeat: toca para volar, esquiva los tubos y rompe tu récord." />
+<meta name="description" content="El Pato WTF (Want to Fly?) — el juego de elpato.wtf. Tap, Fly & Repeat: toca para volar, esquiva las antenas de señal y rompe tu récord." />
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9096475280959254" crossorigin="anonymous"></script>
 <style>
   /* Fuentes embebidas (antes Google Fonts): Press Start 2P, Baloo 2 y Nunito,
@@ -100,7 +100,7 @@
     box-shadow:0 0 0 1px rgba(127,216,247,.18), 0 0 70px rgba(0,0,0,.5);
   }
 
-  /* ---------- Banner publicitario único (estilo Flappy original) ----------
+  /* ---------- Banner publicitario único ----------
      Un solo banner, fuera del área de juego: al cargar la página se
      elige al azar si va arriba o abajo y ahí se queda toda la visita
      (nunca en los dos lados, nunca se mueve a mitad de partida). Su
@@ -667,7 +667,7 @@
     if (Math.random() < 0.5) { document.body.classList.add('ad-bottom'); }
   </script>
   <div class="stage" id="stage" data-state="ready">
-    <canvas id="game" aria-label="Juego El Pato WTF: toca, haz clic o pulsa Espacio para volar entre los tubos"></canvas>
+    <canvas id="game" aria-label="Juego El Pato WTF: toca, haz clic o pulsa Espacio para volar entre las antenas de señal"></canvas>
 
     <div class="hud">
       <div class="score" id="score">0</div>
@@ -732,15 +732,32 @@
         <div class="howto-col">
           <div class="howto-icon">
             <svg viewBox="0 0 48 48" width="42" height="42" aria-hidden="true">
-              <g stroke="#ffc61a" stroke-width="3" stroke-linecap="round"><line x1="4" y1="26" x2="9" y2="29"/><line x1="5" y1="36" x2="10" y2="35"/><line x1="44" y1="22" x2="39" y2="25"/><line x1="43" y1="32" x2="38" y2="31"/></g>
-              <g fill="#29b6e8" stroke="#0a2432" stroke-width="2.2">
-                <rect x="13" y="24" width="14" height="16"/><rect x="10.5" y="20" width="19" height="6"/>
-                <rect x="29" y="10" width="14" height="22"/><rect x="26.5" y="6" width="19" height="6"/>
+              <g fill="none" stroke="#ffc61a" stroke-width="2.6" stroke-linecap="round">
+                <path d="M12.5 19.5a6.5 6.5 0 0 0 0 9"/><path d="M7.5 16a12 12 0 0 0 0 16"/>
+                <path d="M35.5 19.5a6.5 6.5 0 0 1 0 9"/><path d="M40.5 16a12 12 0 0 1 0 16"/>
               </g>
-              <g fill="#8fe8ff"><rect x="17" y="26" width="3.4" height="12"/><rect x="33" y="12" width="3.4" height="18"/></g>
+              <g stroke="#8fb6c6" stroke-width="2">
+                <line x1="20" y1="3" x2="28" y2="16"/><line x1="28" y1="3" x2="20" y2="16"/>
+                <line x1="20" y1="45" x2="28" y2="32"/><line x1="28" y1="45" x2="20" y2="32"/>
+              </g>
+              <g fill="#c7d8e2" stroke="#0a2432" stroke-width="1.6">
+                <rect x="17" y="2" width="3.4" height="15"/><rect x="27.6" y="2" width="3.4" height="15"/>
+                <rect x="17" y="31" width="3.4" height="15"/><rect x="27.6" y="31" width="3.4" height="15"/>
+              </g>
+              <g fill="#ffffff" stroke="#0a2432" stroke-width="1.6">
+                <rect x="21" y="5" width="6" height="10"/><rect x="21" y="33" width="6" height="10"/>
+              </g>
+              <g fill="#48626f" stroke="#0a2432" stroke-width="1.8">
+                <rect x="13" y="17" width="22" height="4.4"/><rect x="13" y="26.6" width="22" height="4.4"/>
+              </g>
+              <g fill="#ee2f36">
+                <rect x="14.6" y="18.2" width="3.4" height="2"/><rect x="30" y="18.2" width="3.4" height="2"/>
+                <rect x="14.6" y="27.8" width="3.4" height="2"/><rect x="30" y="27.8" width="3.4" height="2"/>
+                <circle cx="24" cy="19.2" r="2.1"/><circle cx="24" cy="28.8" r="2.1"/>
+              </g>
             </svg>
           </div>
-          <p>Esquiva<br>los tubos</p>
+          <p>Esquiva<br>las antenas</p>
         </div>
       </div>
 
@@ -789,7 +806,7 @@
         <p>Google usa esos datos para mostrar anuncios (personalizados cuando lo permites), medir su rendimiento y limitar cuántas veces ves el mismo anuncio. El tratamiento de esos datos por parte de Google se rige por su propia política de privacidad, que puedes consultar aquí: <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">policies.google.com/privacy</a>.</p>
         <p>Tú decides: en <strong>iOS</strong> puedes negar el rastreo en el aviso de Apple al abrir la app, o cambiar tu decisión después en los ajustes de privacidad de tu dispositivo. En <strong>Android</strong>, puedes limitar o eliminar tu ID de publicidad y desactivar la personalización de anuncios en los ajustes de privacidad de tu dispositivo. Si niegas el rastreo o limitas la personalización, el juego sigue funcionando igual; lo único que cambia es que los anuncios pueden ser menos personalizados.</p>
         <h3>Acerca de El Pato WTF</h3>
-        <p>El Pato WTF (WTF = <em>Want to Fly?</em>) es un juego estilo Flappy protagonizado por El Pato: tocas para volar, esquivas los tubos y tratas de romper tu récord. Es gratis, se juega en el navegador y no requiere registro.</p>
+        <p>El Pato WTF (WTF = <em>Want to Fly?</em>) es un juego de habilidad protagonizado por El Pato: tocas para volar, esquivas las antenas de señal y tratas de romper tu récord. Es gratis, se juega en el navegador y no requiere registro.</p>
         <h3>Contacto</h3>
         <p>¿Dudas sobre esta política o sobre el juego? Escríbenos por Instagram: <a href="https://www.instagram.com/elpatotieneundato" target="_blank" rel="noopener">@elpatotieneundato</a>.</p>
         <button class="play" id="privacyBackBtn" type="button">Volver</button>
@@ -1237,36 +1254,123 @@
     block(0, y + 19, W, 3, '#14632a');
   }
 
-  function drawPipe(x, gapY, gap, isTop){
+  /* ---------- Antenas de señal pixel art ----------
+     Torre/mástil metálico de celosía con paneles, plato, ondas de
+     señal y luz roja parpadeante en la punta. Ocupa el mismo ancho
+     (PIPE_W) y el mismo hueco que el obstáculo de antes: la física,
+     la colisión y la dificultad no cambian. */
+  function drawAntenna(x, gapY, gap, isTop){
     var playH = H - groundH;
     var y, h;
     if(isTop){ y = -6; h = (gapY - gap/2) + 6; }
     else { y = gapY + gap/2; h = playH - y + 2; }
     if(h <= 4) return;
-    var lipH = 28, lipOver = 7;
     var OUT = '#0a2432';
-    // cuerpo pixel: base + tiras planas de luz y sombra
-    block(x, y, PIPE_W, h, '#12a8dd');
-    block(x, y, 9, h, '#0b6f9e');
-    block(x + 15, y, 11, h, '#8fe8ff');
-    block(x + PIPE_W - 9, y, 9, h, '#0d84b8');
-    // borde pixel
-    block(x, y, PIPE_W, 3, OUT); block(x, y + h - 3, PIPE_W, 3, OUT);
-    block(x, y, 3, h, OUT); block(x + PIPE_W - 3, y, 3, h, OUT);
-    // boca (labio) chunky
-    var lipY = isTop ? y + h - lipH : y;
-    var lx = x - lipOver, lw = PIPE_W + lipOver * 2;
-    block(lx, lipY, lw, lipH, '#12a8dd');
-    block(lx, lipY, 9, lipH, '#0b6f9e');
-    block(lx + 16, lipY, 12, lipH, '#8fe8ff');
-    block(lx + lw - 9, lipY, 9, lipH, '#0d84b8');
-    block(lx, lipY, lw, 4, '#a5efff');
-    block(lx, isTop ? lipY + lipH - 5 : lipY + lipH - 5, lw, 5, 'rgba(6,50,72,.45)');
-    block(lx, lipY, lw, 3, OUT); block(lx, lipY + lipH - 3, lw, 3, OUT);
-    block(lx, lipY, 3, lipH, OUT); block(lx + lw - 3, lipY, 3, lipH, OUT);
-    // remaches pixel en la boca
-    block(lx + 9, lipY + lipH/2 - 2.5, 5, 5, '#d9f4fc');
-    block(lx + lw - 14, lipY + lipH/2 - 2.5, 5, 5, '#d9f4fc');
+    var STEEL = '#c7d8e2', STEEL_M = '#8fb6c6', STEEL_D = '#48626f';
+    var tipY = isTop ? y + h : y;   // borde que mira al hueco
+    var dir = isTop ? -1 : 1;       // de la punta hacia adentro de la torre
+    var cx = x + PIPE_W / 2;
+    var seed = Math.round(gapY);    // desfase propio de cada antena
+
+    function diag(x1, y1, x2, y2, color, t){
+      var steps = Math.max(1, Math.round(Math.max(Math.abs(x2 - x1), Math.abs(y2 - y1)) / 5));
+      for(var i = 0; i <= steps; i++){
+        block(x1 + (x2 - x1) * i / steps - t / 2, y1 + (y2 - y1) * i / steps - t / 2, t, t, color);
+      }
+    }
+
+    // ondas de señal saliendo de la punta (se atraviesan volando)
+    var wavePhase = Math.floor((frame + seed) / 11) % 2;
+    for(var wi = 0; wi < 2; wi++){
+      if(wi > wavePhase) continue;
+      var rad = 50 + wi * 13;
+      var wcol = wi === 0 ? 'rgba(255,214,64,.95)' : 'rgba(255,214,64,.55)';
+      for(var side = -1; side <= 1; side += 2){
+        for(var a = -42; a <= 42; a += 14){
+          var ang = a * Math.PI / 180;
+          block(cx + side * Math.cos(ang) * rad - 2.5,
+                tipY + Math.sin(ang) * rad - 2.5, 5, 5, wcol);
+        }
+      }
+    }
+
+    // celosía: diagonales en X entre travesaños, desde la punta
+    var legL = x + 5, legR = x + PIPE_W - 13, legW = 8;
+    var inL = legL + legW, inR = legR;
+    var levels = [tipY];
+    for(var d = 34; d < h; d += 34){ levels.push(tipY + dir * d); }
+    levels.push(isTop ? y : y + h);
+    for(var li = 0; li < levels.length - 1; li++){
+      var y1 = levels[li], y2 = levels[li + 1];
+      if(Math.abs(y2 - y1) > 16){
+        diag(inL, y1, inR, y2, STEEL_M, 5);
+        diag(inR, y1, inL, y2, STEEL_M, 5);
+      }
+      // travesaño
+      block(inL, y2 - 3, inR - inL, 6, STEEL_D);
+      block(inL, y2 - 3, inR - inL, 2, STEEL);
+    }
+    // cable central punteado
+    for(var cy2 = 8; cy2 < h - 4; cy2 += 12){
+      block(cx - 2, tipY + dir * cy2 - 2, 4, 6, 'rgba(10,36,50,.55)');
+    }
+    // patas metálicas con borde pixel y brillo
+    block(legL, y, legW, h, OUT); block(legR, y, legW, h, OUT);
+    block(legL + 2, y, legW - 4, h, STEEL);
+    block(legR + 2, y, legW - 4, h, STEEL);
+    block(legL + 2, y, 2, h, '#ffffff');
+    block(legR + legW - 4, y, 2, h, STEEL_M);
+    // tornillos de las patas a la altura de cada travesaño
+    for(var bi = 1; bi < levels.length - 1; bi++){
+      block(legL + 2, levels[bi] - 2, 4, 4, STEEL_D);
+      block(legR + 2, levels[bi] - 2, 4, 4, STEEL_D);
+    }
+
+    // paneles de antena blancos junto a la punta
+    var panelH = 34, panelW = 13;
+    var panelY = isTop ? tipY - 13 - panelH : tipY + 13;
+    var panelXs = [cx - 21, cx + 8];
+    for(var pi = 0; pi < 2; pi++){
+      var px = panelXs[pi];
+      block(px - 2, panelY + panelH / 2 - 2, panelW + 4, 4, STEEL_D); // brazo
+      block(px, panelY, panelW, panelH, OUT);
+      block(px + 2, panelY + 2, panelW - 4, panelH - 4, '#f4f9fb');
+      block(px + 4, panelY + 5, 2, panelH - 10, STEEL_M);
+      block(px + panelW - 6, panelY + 5, 2, panelH - 10, STEEL_M);
+    }
+
+    // plato parabólico al centro, mirando de lado
+    var dishDir = isTop ? 1 : -1;
+    var dishCy = tipY + dir * 30;
+    for(var dy = -12; dy <= 12; dy += 4){
+      var bx = cx + dishDir * (-6 + (dy * dy) / 24);
+      block(bx - 3.5, dishCy + dy - 3.5, 7, 7, OUT);
+      block(bx - 2.5, dishCy + dy - 2.5, 5, 5, '#f4f9fb');
+    }
+    block(cx - 1, dishCy - 2, dishDir * 13, 4, STEEL_D); // brazo del plato
+    block(cx + dishDir * 13 - 3, dishCy - 3, 6, 6, OUT);
+    block(cx + dishDir * 13 - 1.5, dishCy - 1.5, 3, 3, '#ee2f36');
+
+    // travesaño de la punta con franjas rojas y blancas
+    var armH = 13, armOver = 7;
+    var armY = isTop ? tipY - armH : tipY;
+    var ax = x - armOver, aw = PIPE_W + armOver * 2;
+    block(ax, armY, aw, armH, STEEL_D);
+    for(var sx = 0; sx < aw; sx += 16){
+      block(ax + sx, armY + 3, 8, armH - 6, '#ee2f36');
+      block(ax + sx + 8, armY + 3, 8, armH - 6, '#ffffff');
+    }
+    block(ax, armY, aw, 3, OUT); block(ax, armY + armH - 3, aw, 3, OUT);
+    block(ax, armY, 3, armH, OUT); block(ax + aw - 3, armY, 3, armH, OUT);
+
+    // luz roja parpadeante en el centro de la punta
+    var beaconOn = ((frame + seed) % 56) < 28;
+    if(beaconOn){
+      block(cx - 10, armY + armH / 2 - 10, 20, 20, 'rgba(238,47,54,.35)');
+    }
+    block(cx - 6, armY + armH / 2 - 6, 12, 12, OUT);
+    block(cx - 4, armY + armH / 2 - 4, 8, 8, beaconOn ? '#ff4048' : '#7d1620');
+    if(beaconOn){ block(cx - 3, armY + armH / 2 - 3, 3, 3, '#ffd7d9'); }
   }
 
   /* ---------- El patito pixel art (solo la cabecita, tamaño actual) ---------- */
@@ -1380,8 +1484,8 @@
     drawClouds();
     drawHills();
     for(var i = 0; i < pipes.length; i++){
-      drawPipe(pipes[i].x, pipes[i].gapY, pipes[i].gap, true);
-      drawPipe(pipes[i].x, pipes[i].gapY, pipes[i].gap, false);
+      drawAntenna(pipes[i].x, pipes[i].gapY, pipes[i].gap, true);
+      drawAntenna(pipes[i].x, pipes[i].gapY, pipes[i].gap, false);
     }
     drawGround();
     // En "ready" la cabecita héroe se dibuja en el overlay de inicio
