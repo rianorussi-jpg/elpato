@@ -732,27 +732,29 @@
         <div class="howto-col">
           <div class="howto-icon">
             <svg viewBox="0 0 48 48" width="42" height="42" aria-hidden="true">
-              <g fill="none" stroke="#ffc61a" stroke-width="2.6" stroke-linecap="round">
-                <path d="M12.5 19.5a6.5 6.5 0 0 0 0 9"/><path d="M7.5 16a12 12 0 0 0 0 16"/>
-                <path d="M35.5 19.5a6.5 6.5 0 0 1 0 9"/><path d="M40.5 16a12 12 0 0 1 0 16"/>
+              <g stroke="#8fb6c6" stroke-width="1.8">
+                <line x1="16" y1="5" x2="29" y2="14"/><line x1="32" y1="5" x2="19" y2="14"/>
+                <line x1="19" y1="34" x2="32" y2="43"/><line x1="29" y1="34" x2="16" y2="43"/>
               </g>
-              <g stroke="#8fb6c6" stroke-width="2">
-                <line x1="20" y1="3" x2="28" y2="16"/><line x1="28" y1="3" x2="20" y2="16"/>
-                <line x1="20" y1="45" x2="28" y2="32"/><line x1="28" y1="45" x2="20" y2="32"/>
-              </g>
-              <g fill="#c7d8e2" stroke="#0a2432" stroke-width="1.6">
-                <rect x="17" y="2" width="3.4" height="15"/><rect x="27.6" y="2" width="3.4" height="15"/>
-                <rect x="17" y="31" width="3.4" height="15"/><rect x="27.6" y="31" width="3.4" height="15"/>
+              <g stroke-linecap="square">
+                <g stroke="#0a2432" stroke-width="5">
+                  <line x1="14" y1="3" x2="20" y2="17"/><line x1="34" y1="3" x2="28" y2="17"/>
+                  <line x1="20" y1="31" x2="14" y2="45"/><line x1="28" y1="31" x2="34" y2="45"/>
+                </g>
+                <g stroke="#c7d8e2" stroke-width="2.6">
+                  <line x1="14" y1="3" x2="20" y2="17"/><line x1="34" y1="3" x2="28" y2="17"/>
+                  <line x1="20" y1="31" x2="14" y2="45"/><line x1="28" y1="31" x2="34" y2="45"/>
+                </g>
               </g>
               <g fill="#ffffff" stroke="#0a2432" stroke-width="1.6">
-                <rect x="21" y="5" width="6" height="10"/><rect x="21" y="33" width="6" height="10"/>
+                <rect x="21" y="5" width="6" height="9"/><rect x="21" y="34" width="6" height="9"/>
               </g>
               <g fill="#48626f" stroke="#0a2432" stroke-width="1.8">
-                <rect x="13" y="17" width="22" height="4.4"/><rect x="13" y="26.6" width="22" height="4.4"/>
+                <rect x="15" y="17" width="18" height="4.4"/><rect x="15" y="26.6" width="18" height="4.4"/>
               </g>
               <g fill="#ee2f36">
-                <rect x="14.6" y="18.2" width="3.4" height="2"/><rect x="30" y="18.2" width="3.4" height="2"/>
-                <rect x="14.6" y="27.8" width="3.4" height="2"/><rect x="30" y="27.8" width="3.4" height="2"/>
+                <rect x="16.6" y="18.2" width="3.4" height="2"/><rect x="28" y="18.2" width="3.4" height="2"/>
+                <rect x="16.6" y="27.8" width="3.4" height="2"/><rect x="28" y="27.8" width="3.4" height="2"/>
                 <circle cx="24" cy="19.2" r="2.1"/><circle cx="24" cy="28.8" r="2.1"/>
               </g>
             </svg>
@@ -1012,6 +1014,18 @@
 
   var GRAV = 1500, FLAP = -430, SPEED = 165, PIPE_W = 74;
 
+  /* Antena triangular: semiancho del borde exterior a una distancia
+     d de la punta (la que mira al hueco), en una antena de alto h.
+     Angosta en la punta, ancha en la base. Lo usan el dibujo y la
+     colisión, para que el pato solo choque contra lo que se ve. */
+  var ANT_TIP_HALF = 16, ANT_BASE_HALF = 33;
+  var ANT_ARM_HALF = 22, ANT_ARM_H = 13; // travesaño de la punta
+  function antennaHalfAt(d, h){
+    if(h <= 0) return ANT_BASE_HALF;
+    var t = Math.max(0, Math.min(1, d / h));
+    return ANT_TIP_HALF + (ANT_BASE_HALF - ANT_TIP_HALF) * t;
+  }
+
   function setState(s){
     state = s;
     stage.setAttribute('data-state', s);
@@ -1137,10 +1151,28 @@
     if(duck.y + duck.r >= H - groundH){ duck.y = H - groundH - duck.r; die(); return; }
     for(var j = 0; j < pipes.length; j++){
       var q = pipes[j];
-      if(duck.x + duck.r - 3 > q.x && duck.x - duck.r + 3 < q.x + PIPE_W){
-        var top = q.gapY - q.gap/2, bot = q.gapY + q.gap/2;
-        if(duck.y - duck.r + 3 < top || duck.y + duck.r - 3 > bot){ die(); return; }
+      var top = q.gapY - q.gap/2, bot = q.gapY + q.gap/2;
+      var playH = H - groundH;
+      var duckTop = duck.y - duck.r + 3, duckBot = duck.y + duck.r - 3;
+      var qcx = q.x + PIPE_W / 2, hit = false, half, dMin, dMax;
+      // antena de arriba: su parte más ancha junto al pato es la
+      // más alejada de la punta; si toca el travesaño, manda su ancho
+      if(duckTop < top){
+        dMax = top - duckTop;
+        dMin = Math.max(0, top - Math.min(duckBot, top));
+        half = antennaHalfAt(dMax, top + 6);
+        if(dMin < ANT_ARM_H) half = Math.max(half, ANT_ARM_HALF);
+        if(Math.abs(duck.x - qcx) < half + duck.r - 3) hit = true;
       }
+      // antena de abajo, igual pero espejada
+      if(duckBot > bot){
+        dMax = duckBot - bot;
+        dMin = Math.max(0, Math.max(duckTop, bot) - bot);
+        half = antennaHalfAt(dMax, playH - bot + 2);
+        if(dMin < ANT_ARM_H) half = Math.max(half, ANT_ARM_HALF);
+        if(Math.abs(duck.x - qcx) < half + duck.r - 3) hit = true;
+      }
+      if(hit){ die(); return; }
     }
   }
 
@@ -1255,10 +1287,10 @@
   }
 
   /* ---------- Antenas de señal pixel art ----------
-     Torre/mástil metálico de celosía con paneles, plato, ondas de
-     señal y luz roja parpadeante en la punta. Ocupa el mismo ancho
-     (PIPE_W) y el mismo hueco que el obstáculo de antes: la física,
-     la colisión y la dificultad no cambian. */
+     Torre triangular de celosía: ancha en la base y angosta en la
+     punta que mira al hueco, con paneles, plato y luz roja
+     parpadeante en la punta. Sin ondas alrededor. La colisión sigue
+     la misma forma triangular (antennaHalfAt). */
   function drawAntenna(x, gapY, gap, isTop){
     var playH = H - groundH;
     var y, h;
@@ -1268,9 +1300,16 @@
     var OUT = '#0a2432';
     var STEEL = '#c7d8e2', STEEL_M = '#8fb6c6', STEEL_D = '#48626f';
     var tipY = isTop ? y + h : y;   // borde que mira al hueco
-    var dir = isTop ? -1 : 1;       // de la punta hacia adentro de la torre
+    var baseY = isTop ? y : y + h;  // borde ancho, lejos del hueco
+    var dir = isTop ? -1 : 1;       // de la punta hacia la base
     var cx = x + PIPE_W / 2;
     var seed = Math.round(gapY);    // desfase propio de cada antena
+
+    // centro de cada pata a una distancia d de la punta (la pata
+    // mide 10 de grueso, así su borde exterior queda en
+    // antennaHalfAt(d, h), igual que en la colisión)
+    function legHalf(d){ return antennaHalfAt(d, h) - 5; }
+    function innerHalf(d){ return Math.max(3, antennaHalfAt(d, h) - 10); }
 
     function diag(x1, y1, x2, y2, color, t){
       var steps = Math.max(1, Math.round(Math.max(Math.abs(x2 - x1), Math.abs(y2 - y1)) / 5));
@@ -1279,64 +1318,54 @@
       }
     }
 
-    // ondas de señal saliendo de la punta (se atraviesan volando)
-    var wavePhase = Math.floor((frame + seed) / 11) % 2;
-    for(var wi = 0; wi < 2; wi++){
-      if(wi > wavePhase) continue;
-      var rad = 50 + wi * 13;
-      var wcol = wi === 0 ? 'rgba(255,214,64,.95)' : 'rgba(255,214,64,.55)';
-      for(var side = -1; side <= 1; side += 2){
-        for(var a = -42; a <= 42; a += 14){
-          var ang = a * Math.PI / 180;
-          block(cx + side * Math.cos(ang) * rad - 2.5,
-                tipY + Math.sin(ang) * rad - 2.5, 5, 5, wcol);
-        }
-      }
-    }
-
-    // celosía: diagonales en X entre travesaños, desde la punta
-    var legL = x + 5, legR = x + PIPE_W - 13, legW = 8;
-    var inL = legL + legW, inR = legR;
-    var levels = [tipY];
+    // celosía: diagonales en X entre travesaños, siguiendo el
+    // ancho del triángulo en cada nivel
+    var levels = [tipY + dir * 10];
     for(var d = 34; d < h; d += 34){ levels.push(tipY + dir * d); }
-    levels.push(isTop ? y : y + h);
+    levels.push(baseY);
     for(var li = 0; li < levels.length - 1; li++){
       var y1 = levels[li], y2 = levels[li + 1];
+      var i1 = innerHalf(Math.abs(y1 - tipY));
+      var i2 = innerHalf(Math.abs(y2 - tipY));
       if(Math.abs(y2 - y1) > 16){
-        diag(inL, y1, inR, y2, STEEL_M, 5);
-        diag(inR, y1, inL, y2, STEEL_M, 5);
+        diag(cx - i1, y1, cx + i2, y2, STEEL_M, 5);
+        diag(cx + i1, y1, cx - i2, y2, STEEL_M, 5);
       }
       // travesaño
-      block(inL, y2 - 3, inR - inL, 6, STEEL_D);
-      block(inL, y2 - 3, inR - inL, 2, STEEL);
+      block(cx - i2, y2 - 3, i2 * 2, 6, STEEL_D);
+      block(cx - i2, y2 - 3, i2 * 2, 2, STEEL);
     }
     // cable central punteado
     for(var cy2 = 8; cy2 < h - 4; cy2 += 12){
       block(cx - 2, tipY + dir * cy2 - 2, 4, 6, 'rgba(10,36,50,.55)');
     }
-    // patas metálicas con borde pixel y brillo
-    block(legL, y, legW, h, OUT); block(legR, y, legW, h, OUT);
-    block(legL + 2, y, legW - 4, h, STEEL);
-    block(legR + 2, y, legW - 4, h, STEEL);
-    block(legL + 2, y, 2, h, '#ffffff');
-    block(legR + legW - 4, y, 2, h, STEEL_M);
+    // patas inclinadas con borde pixel y brillo: forman el triángulo
+    // (arrancan bajo el travesaño de la punta para no invadir el hueco)
+    var legTipY = tipY + dir * 8, legBaseY = baseY - dir * 5;
+    diag(cx - legHalf(8), legTipY, cx - legHalf(h - 5), legBaseY, OUT, 10);
+    diag(cx + legHalf(8), legTipY, cx + legHalf(h - 5), legBaseY, OUT, 10);
+    diag(cx - legHalf(8), legTipY, cx - legHalf(h - 5), legBaseY, STEEL, 6);
+    diag(cx + legHalf(8), legTipY, cx + legHalf(h - 5), legBaseY, STEEL, 6);
+    diag(cx - legHalf(8) - 2.5, legTipY, cx - legHalf(h - 5) - 2.5, legBaseY, '#ffffff', 2);
+    diag(cx + legHalf(8) + 2.5, legTipY, cx + legHalf(h - 5) + 2.5, legBaseY, STEEL_M, 2);
     // tornillos de las patas a la altura de cada travesaño
     for(var bi = 1; bi < levels.length - 1; bi++){
-      block(legL + 2, levels[bi] - 2, 4, 4, STEEL_D);
-      block(legR + 2, levels[bi] - 2, 4, 4, STEEL_D);
+      var bd = Math.abs(levels[bi] - tipY);
+      block(cx - legHalf(bd) - 2, levels[bi] - 2, 4, 4, STEEL_D);
+      block(cx + legHalf(bd) - 2, levels[bi] - 2, 4, 4, STEEL_D);
     }
 
-    // paneles de antena blancos junto a la punta
-    var panelH = 34, panelW = 13;
-    var panelY = isTop ? tipY - 13 - panelH : tipY + 13;
-    var panelXs = [cx - 21, cx + 8];
+    // paneles de antena blancos junto a la punta, dentro del triángulo
+    var panelH = 30, panelW = 11;
+    var panelY = isTop ? tipY - 15 - panelH : tipY + 15;
+    var panelXs = [cx - 16, cx + 5];
     for(var pi = 0; pi < 2; pi++){
       var px = panelXs[pi];
-      block(px - 2, panelY + panelH / 2 - 2, panelW + 4, 4, STEEL_D); // brazo
+      block(px - 1, panelY + panelH / 2 - 2, panelW + 2, 4, STEEL_D); // brazo
       block(px, panelY, panelW, panelH, OUT);
       block(px + 2, panelY + 2, panelW - 4, panelH - 4, '#f4f9fb');
-      block(px + 4, panelY + 5, 2, panelH - 10, STEEL_M);
-      block(px + panelW - 6, panelY + 5, 2, panelH - 10, STEEL_M);
+      block(px + 3, panelY + 5, 2, panelH - 10, STEEL_M);
+      block(px + panelW - 5, panelY + 5, 2, panelH - 10, STEEL_M);
     }
 
     // plato parabólico al centro, mirando de lado
@@ -1351,14 +1380,17 @@
     block(cx + dishDir * 13 - 3, dishCy - 3, 6, 6, OUT);
     block(cx + dishDir * 13 - 1.5, dishCy - 1.5, 3, 3, '#ee2f36');
 
-    // travesaño de la punta con franjas rojas y blancas
-    var armH = 13, armOver = 7;
+    // travesaño de la punta con franjas rojas y blancas, del ancho
+    // de la punta triangular
+    var armH = ANT_ARM_H;
     var armY = isTop ? tipY - armH : tipY;
-    var ax = x - armOver, aw = PIPE_W + armOver * 2;
+    var ax = cx - ANT_ARM_HALF, aw = ANT_ARM_HALF * 2;
     block(ax, armY, aw, armH, STEEL_D);
     for(var sx = 0; sx < aw; sx += 16){
-      block(ax + sx, armY + 3, 8, armH - 6, '#ee2f36');
-      block(ax + sx + 8, armY + 3, 8, armH - 6, '#ffffff');
+      block(ax + sx, armY + 3, Math.min(8, aw - sx), armH - 6, '#ee2f36');
+      if(sx + 8 < aw){
+        block(ax + sx + 8, armY + 3, Math.min(8, aw - sx - 8), armH - 6, '#ffffff');
+      }
     }
     block(ax, armY, aw, 3, OUT); block(ax, armY + armH - 3, aw, 3, OUT);
     block(ax, armY, 3, armH, OUT); block(ax + aw - 3, armY, 3, armH, OUT);
