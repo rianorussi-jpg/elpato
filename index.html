@@ -1445,17 +1445,19 @@
     g.strokeStyle = ink;
     g.stroke();
 
-    // Gorrito rojo sin visera: cúpula chiquita con paneles y
-    // banda acanalada, como gorro de hélice
+    // Gorrito rojo sin visera, a la par de la cabeza: la cúpula
+    // sigue el contorno de la cabecita de lado a lado (sin que
+    // asome blanco por los lados), con paneles y banda acanalada,
+    // como gorro de hélice
     function hatPath(){
       g.beginPath();
-      g.moveTo(-14.5, -8.5);
-      g.bezierCurveTo(-14, -16, -8, -21.5, -1, -21.5);
-      g.bezierCurveTo(6, -21.5, 11.5, -16.5, 12.5, -9.5);
-      g.bezierCurveTo(5, -11.5, -7, -11, -14.5, -8.5);
+      g.moveTo(-19.5, -6);
+      g.bezierCurveTo(-20, -15, -11, -21, 0, -21);
+      g.bezierCurveTo(11, -21, 20, -15, 19.5, -6);
+      g.bezierCurveTo(9, -9.5, -9, -9.5, -19.5, -6);
       g.closePath();
     }
-    var hatGrad = g.createLinearGradient(0, -22, 0, -8);
+    var hatGrad = g.createLinearGradient(0, -21, 0, -6);
     hatGrad.addColorStop(0, '#ff4750');
     hatGrad.addColorStop(0.55, '#ee2f36');
     hatGrad.addColorStop(1, '#c81f2a');
@@ -1468,17 +1470,17 @@
     g.clip();
     g.fillStyle = 'rgba(158,27,35,.55)';
     g.beginPath();
-    g.moveTo(-1, -21.5);
-    g.quadraticCurveTo(-11, -16, -14.5, -8.5);
-    g.lineTo(-7, -10.3);
-    g.quadraticCurveTo(-5, -16, -1, -21.5);
+    g.moveTo(0, -21);
+    g.quadraticCurveTo(-13, -15, -19.5, -6);
+    g.lineTo(-9, -8.6);
+    g.quadraticCurveTo(-6, -16, 0, -21);
     g.closePath();
     g.fill();
     g.beginPath();
-    g.moveTo(-1, -21.5);
-    g.quadraticCurveTo(2, -16, 3.5, -11.2);
-    g.lineTo(12.5, -9.5);
-    g.quadraticCurveTo(8, -17, -1, -21.5);
+    g.moveTo(0, -21);
+    g.quadraticCurveTo(4, -15, 7, -8.8);
+    g.lineTo(19.5, -6);
+    g.quadraticCurveTo(13, -16, 0, -21);
     g.closePath();
     g.fill();
     g.restore();
@@ -1488,16 +1490,16 @@
     g.stroke();
     // brillo de la cúpula
     g.beginPath();
-    g.ellipse(-7.5, -17, 3.6, 1.5, -0.5, 0, Math.PI * 2);
+    g.ellipse(-10, -16.5, 4.4, 1.7, -0.5, 0, Math.PI * 2);
     g.fillStyle = 'rgba(255,255,255,.35)';
     g.fill();
-    // banda acanalada del gorrito
+    // banda acanalada del gorrito, de lado a lado de la cabeza
     g.beginPath();
-    g.moveTo(-15, -9.5);
-    g.bezierCurveTo(-7, -12, 5, -12.5, 13, -10.5);
-    g.bezierCurveTo(13.4, -8, 13.2, -6.8, 12.6, -6);
-    g.bezierCurveTo(5, -8.2, -7, -8, -14.4, -5.8);
-    g.bezierCurveTo(-15.2, -6.8, -15.4, -8.2, -15, -9.5);
+    g.moveTo(-20, -7);
+    g.bezierCurveTo(-10, -10.5, 10, -10.5, 20, -7);
+    g.bezierCurveTo(20.3, -4.5, 20, -3, 19.3, -2.2);
+    g.bezierCurveTo(9, -5.5, -9, -5.5, -19.3, -2.2);
+    g.bezierCurveTo(-20, -3, -20.3, -4.5, -20, -7);
     g.closePath();
     g.fillStyle = '#9e1b23';
     g.fill();
@@ -1507,19 +1509,19 @@
     g.lineWidth = 1.5;
     g.strokeStyle = 'rgba(70,8,14,.55)';
     g.beginPath();
-    var ribX = [-11, -7, -3, 1, 5, 9];
+    var ribX = [-16, -12, -8, -4, 0, 4, 8, 12, 16];
     for(var ri = 0; ri < ribX.length; ri++){
       var rx = ribX[ri];
-      var ry = -10.6 + Math.abs(rx + 1) * 0.10;
+      var ry = -8.8 + rx * rx * 0.0065;
       g.moveTo(rx, ry);
-      g.quadraticCurveTo(rx + 0.4, ry + 1.8, rx, ry + 3.4);
+      g.quadraticCurveTo(rx + 0.4, ry + 1.7, rx, ry + 3.2);
     }
     g.stroke();
 
     // Hélice de adorno sobre el gorrito (gira sola; no vuela por ella)
-    var hubX = -1, hubY = -28;
+    var hubX = 0, hubY = -28;
     g.beginPath();
-    g.moveTo(hubX, -20.5);
+    g.moveTo(hubX, -20);
     g.lineTo(hubX, hubY);
     g.lineWidth = 3;
     g.strokeStyle = ink;
@@ -1686,16 +1688,15 @@
     }
     drawGround();
     // En "ready" la cabecita héroe se dibuja en el overlay de inicio
-    // (canvas #heroDuck, sobre su medallón), no detrás de la pastilla WTF.
+    // (canvas #heroDuck, flotando sola), no detrás de la pastilla WTF.
     if(state !== 'ready'){ drawDuck(); }
   }
 
   /* ---------- Cabecita héroe de la pantalla de inicio ----------
-     El mismo pato redondito del juego, sobre su medallón
-     amarillo, dentro del
-     espacio héroe. El lienzo va al doble de resolución (352x264
-     para 176x132 en pantalla) y se redibuja en cada cuadro para
-     que la hélice gire. */
+     El mismo pato redondito del juego, flotando solo en el
+     espacio héroe, sin nada alrededor. El lienzo va al doble de
+     resolución (352x264 para 176x132 en pantalla) y se redibuja
+     en cada cuadro para que la hélice gire. */
   var heroCanvas = document.getElementById('heroDuck');
   var heroCtx = heroCanvas ? heroCanvas.getContext('2d') : null;
   function drawHero(){
@@ -1705,47 +1706,12 @@
     h.clearRect(0, 0, 176, 132);
     h.imageSmoothingEnabled = true;
     var cx = 88, cy = 66;
-    // Medallón amarillo suave detrás de la cabecita: borde
-    // ondulado tipo sello con contorno tinta, centro crema y un
-    // anillo punteado que gira despacito (ya nada pixelado).
-    var scallopR = 51, scallops = 18;
-    h.beginPath();
-    for(var ai = 0; ai <= 180; ai++){
-      var aa = ai / 180 * Math.PI * 2;
-      var ar = scallopR + Math.sin(aa * scallops) * 3.2;
-      var ax = cx + Math.cos(aa) * ar, ay = cy + Math.sin(aa) * ar;
-      if(ai === 0){ h.moveTo(ax, ay); } else { h.lineTo(ax, ay); }
-    }
-    h.closePath();
-    var medGrad = h.createRadialGradient(cx - 16, cy - 18, 8, cx, cy, 60);
-    medGrad.addColorStop(0, '#ffe97a');
-    medGrad.addColorStop(0.55, '#ffd23f');
-    medGrad.addColorStop(1, '#ffb300');
-    h.fillStyle = medGrad;
-    h.fill();
-    h.lineWidth = 3;
-    h.strokeStyle = '#101c26';
-    h.stroke();
-    h.beginPath();
-    h.arc(cx, cy, 41, 0, Math.PI * 2);
-    h.fillStyle = '#fff6d8';
-    h.fill();
-    h.save();
-    h.translate(cx, cy);
-    h.rotate(reduceMotion ? 0 : frame * 0.008);
-    h.beginPath();
-    h.arc(0, 0, 46, 0, Math.PI * 2);
-    h.setLineDash([1.5, 7]);
-    h.lineWidth = 3;
-    h.lineCap = 'round';
-    h.strokeStyle = 'rgba(16,28,38,.55)';
-    h.stroke();
-    h.restore();
-    h.setLineDash([]);
+    // Solo el pato flotando, sin nada alrededor (el sube-y-baja
+    // lo da la animación CSS #heroDuck).
     h.save();
     h.translate(cx, cy + 5);
-    h.rotate(Math.sin(frame * 0.06) * 0.04);
-    h.scale(1.22, 1.22);
+    h.rotate(reduceMotion ? 0 : Math.sin(frame * 0.06) * 0.04);
+    h.scale(1.55, 1.55);
     drawRoundDuck(h, {
       beakOpen: 0.12
     });
